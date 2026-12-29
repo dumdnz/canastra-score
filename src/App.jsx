@@ -73,7 +73,7 @@ function getWinner(game) {
 
 const DEMO_CARD_STATE = {
   started: true, turn_player: 1, my_player: 1, phase: 'discard',
-  stock_count: 72, opponent_hand_count: 11,
+  stock_count: 64, opponent_hand_count: 11, my_dead_count: 11, my_dead_taken: false,
   discard_pile: [{ id: 'demo-discard', rank: '7', suit: 'hearts' }],
   my_hand: [
     { id: 'd1', rank: 'A', suit: 'spades' }, { id: 'd2', rank: 'A', suit: 'hearts' },
@@ -456,6 +456,7 @@ function App() {
                 <div><span>VEZ DE</span><strong>{visibleCardState.turn_player === visibleCardState.my_player ? 'Você' : (visibleCardState.my_player === 1 ? game.player_two_name : game.player_one_name)}</strong></div>
                 <div><span>MONTE</span><strong>{visibleCardState.stock_count}</strong></div>
                 <div><span>ADVERSÁRIO</span><strong>{visibleCardState.opponent_hand_count} cartas</strong></div>
+                <div><span>MORTO</span><strong>{visibleCardState.my_dead_taken ? 'Pegou' : `${visibleCardState.my_dead_count || 11} cartas`}</strong></div>
               </div>
               <div className="table-zones">
                 <button className="pile" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'draw'} onClick={() => !previewCards && cardAction('draw_stock')}><span className="card-back">C</span><small>COMPRAR · {visibleCardState.stock_count}</small></button>

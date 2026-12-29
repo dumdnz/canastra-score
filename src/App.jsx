@@ -194,6 +194,34 @@ function App() {
     }
   }
 
+  useEffect(() => {
+    if (session && screen === 'game') refreshCardState(session).catch(() => {})
+  }, [session, screen, refreshCardState])
+
+  async function startCards() {
+    setCardBusy(true); setError('')
+    try {
+      const { data, error: rpcError } = await requireSupabase().rpc('canastra_start_card_game', {
+        p_game_id: session.gameId, p_player_token: session.token,
+      })
+      if (rpcError) throw rpcError
+      setCardState(data); setShowCards(true); setSelectedCards([])
+    } catch (err) { setError(err.message || 'Não foi possível iniciar o jogo de cartas.') }
+    finally { setCardBusy(false) }
+  }
+
+  async function cardAction(action, ids = []) {
+    setCardBusy(true); setError('')
+    try {
+      const { data, error: rpcError } = await requireSupabase().rpc('canastra_card_action', {
+        p_game_id: session.gameId, p_player_token: session.token, p_action: action, p_card_ids: ids,
+      })
+      if (rpcError) throw rpcError
+      setCardState(data); setSelectedCards([])
+    } catch (err) { setError(err.message || 'Não foi possível executar a jogada.') }
+    finally { setCardBusy(false) }
+  }
+
   async function saveRound(event) {
     event.preventDefault()
     const score = totalDetails(myDetails)

@@ -31,19 +31,19 @@ function displayRoundNote(value) {
 }
 
 function sortMeldCards(cards = []) {
-  const rankValue = (rank) => ({ A: 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, J: 11, Q: 12, K: 13 })[rank] ?? 99
-  const natural = cards.filter((card) => card.rank !== 'JOKER').slice().sort((a, b) => rankValue(a.rank) - rankValue(b.rank))
-  const wild = cards.filter((card) => card.rank === 'JOKER')
-  if (natural.some((card) => card.rank === 'K') && natural.some((card) => card.rank === 'A') && !natural.some((card) => card.rank === '2')) {
-    const ace = natural.findIndex((card) => card.rank === 'A')
-    natural.push(natural.splice(ace, 1)[0])
-  }
+  const isWild = (card) => card.rank === 'JOKER' || card.rank === '2'
+  const aceHigh = cards.some((card) => card.rank === 'A')
+    && cards.some((card) => ['J', 'Q', 'K'].includes(card.rank))
+  const rankValue = (rank) => ({ A: aceHigh ? 14 : 1, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, J: 11, Q: 12, K: 13 })[rank] ?? 99
+  const natural = cards.filter((card) => !isWild(card)).slice().sort((a, b) => rankValue(a.rank) - rankValue(b.rank))
+  const wild = cards.filter(isWild)
   if (!wild.length) return natural
+
   const result = []
   for (let i = 0; i < natural.length; i += 1) {
     result.push(natural[i])
     if (i < natural.length - 1) {
-      const gap = rankValue(natural[i + 1].rank) - rankValue(natural[i].rank) - 1
+      const gap = Math.max(0, rankValue(natural[i + 1].rank) - rankValue(natural[i].rank) - 1)
       for (let j = 0; j < gap && wild.length; j += 1) result.push(wild.shift())
     }
   }
@@ -151,19 +151,22 @@ function App() {
   function finishHandDrag(event) {
     const drag = dragCardRef.current
     dragCardRef.current = null
-    if (!drag || Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 10) return
-    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-hand-card]')
-    const targetId = target?.getAttribute('data-hand-card')
-    if (!targetId || targetId === drag.cardId) return
-    setHandOrder(() => {
-      const ids = orderedHand.map((card) => card.id)
-      const from = ids.indexOf(drag.cardId)
-      const to = ids.indexOf(targetId)
-      if (from < 0 || to < 0) return ids
-      const moved = ids.splice(from, 1)[0]
-      ids.splice(to, 0, moved)
-      return ids
-    })
+    if (!drag) return
+    const deltaX = event.clientX - drag.x
+    const deltaY = event.clientY - drag.y
+    if (Math.hypot(deltaX, deltaY) < 18) return
+
+    if (Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+      const direction = deltaX > 0 ? 1 : -1
+      setHandOrder(() => {
+        const ids = orderedHand.map((card) => card.id)
+        const from = ids.indexOf(drag.cardId)
+        const to = from + direction
+        if (from < 0 || to < 0 || to >= ids.length) return ids
+        ;[ids[from], ids[to]] = [ids[to], ids[from]]
+        return ids
+      })
+    }
     suppressHandClickRef.current = true
     window.setTimeout(() => { suppressHandClickRef.current = false }, 250)
   }

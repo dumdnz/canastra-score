@@ -192,3 +192,66 @@ h2{font:600 21px 'Space Grotesk',sans-serif;letter-spacing:-.5px;margin:0}
 .hand-card .playing-card{font-size:12px}
 .hand-card .playing-card i{font-size:13px}
 @media(max-width:380px){.hand-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.hand-card .playing-card{font-size:11px}.hand-card .playing-card i{font-size:12px}}
+
+/* Card table: fixed mobile viewport, no page scrolling */
+html:has(.game-shell.cards-screen),body:has(.game-shell.cards-screen),#root:has(.game-shell.cards-screen){height:100%;overflow:hidden}
+.game-shell.cards-screen{
+ height:100svh;min-height:0;overflow:hidden;
+ padding-top:calc(7px + env(safe-area-inset-top));
+ padding-bottom:calc(7px + env(safe-area-inset-bottom));
+ gap:6px;
+}
+.cards-screen .game-header{min-height:28px}
+.cards-screen .brand{font-size:11px}
+.cards-screen .brand-mark{width:24px;height:24px;font-size:13px}
+.cards-screen .scoreboard{padding:7px 11px;border-radius:12px}
+.cards-screen .score-meta{font-size:8px}
+.cards-screen .players{margin:5px 0 4px}
+.cards-screen .player-score strong{font-size:25px;line-height:1.05}
+.cards-screen .player-label{font-size:10px}
+.cards-screen .score-caption{font-size:7px}
+.cards-screen .progress-track{height:3px}
+.cards-screen .quick-menu summary{min-height:34px;font-size:11px}
+.cards-screen .quick-menu-items button{min-height:34px}
+.cards-screen .cards-table{flex:1;min-height:0;overflow:hidden;padding:8px;gap:6px;border-radius:12px}
+.cards-screen .cards-status{padding:7px;gap:5px}
+.cards-screen .cards-status span{font-size:7px;letter-spacing:.4px}
+.cards-screen .cards-status strong{font-size:10px}
+.cards-screen .table-zones{gap:6px}
+.cards-screen .pile{min-height:66px;padding:4px;gap:3px;border-radius:8px}
+.cards-screen .card-back,.cards-screen .empty-pile{width:34px;height:46px;font-size:15px;border-width:2px}
+.cards-screen .pile>.playing-card{width:34px;height:46px;aspect-ratio:auto;padding:3px;font-size:11px}
+.cards-screen .pile>.playing-card i{font-size:12px}
+.cards-screen .pile small{font-size:7px}
+.cards-screen .take-discard{height:31px;font-size:10px}
+.cards-screen .meld-fold{padding:6px}
+.cards-screen .meld-fold summary{font-size:9px}
+.cards-screen .meld-fold .meld-area{margin-top:6px;max-height:100px;overflow:auto}
+.cards-screen .meld-head{font-size:9px}
+.cards-screen .meld-row{min-height:36px;padding:4px;gap:3px}
+.cards-screen .playing-card.small{width:24px;height:34px;font-size:8px}
+.cards-screen .playing-card.small i{font-size:8px}
+.cards-screen .hand-area{flex:1;min-height:0;justify-content:flex-end;gap:5px}
+.cards-screen .meld-head{flex-shrink:0}
+.cards-screen .hand-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;align-content:end}
+.cards-screen .hand-card .playing-card{height:auto;aspect-ratio:5/7;padding:3px;font-size:clamp(9px,2.8vw,12px);border-radius:5px}
+.cards-screen .hand-card .playing-card i{font-size:clamp(10px,3vw,13px)}
+.cards-screen .card-actions{gap:6px}
+.cards-screen .card-actions button{height:36px;font-size:9px}
+.cards-screen .hand-area .hint{font-size:8px;line-height:1.2;margin:0;text-align:center}
+.cards-screen .round-result{padding:6px;gap:3px;font-size:9px}
+.cards-screen .round-result strong{font-size:11px}
+.cards-screen .next-round-button{height:32px;margin-top:2px;font-size:10px}
+.cards-screen .cards-start{padding:8px 4px}
+.cards-screen .cards-start h2{font-size:16px}
+.cards-screen .cards-start>p:not(.eyebrow){font-size:10px;margin-bottom:8px}
+.cards-screen .cards-start .primary{height:36px;font-size:10px}
+@media(max-height:700px){
+ .game-shell.cards-screen{gap:4px}
+ .cards-screen .scoreboard{padding:5px 9px}
+ .cards-screen .table-zones .pile{min-height:56px}
+ .cards-screen .cards-table{gap:4px;padding:6px}
+ .cards-screen .hand-area .hint{display:none}
+ .cards-screen .hand-grid{gap:3px}
+ .cards-screen .card-actions button{height:32px}
+}

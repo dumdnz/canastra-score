@@ -78,7 +78,7 @@ function App() {
   const [playerName, setPlayerName] = useState('')
   const [inviteCode, setInviteCode] = useState(new URLSearchParams(location.search).get('code') || '')
   const [detailsOne, setDetailsOne] = useState(emptyDetails)
-  const [detailsTwo, setDetailsTwo] = useState(emptyDetails)
+  const [showHistory, setShowHistory] = useState(false)
   const [note, setNote] = useState('')
   const [editingRound, setEditingRound] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -87,6 +87,10 @@ function App() {
 
   const totals = useMemo(() => totalsFor(game?.rounds), [game])
   const winner = game ? getWinner(game) : null
+  const myDetails = game?.is_player_one ? detailsOne : detailsTwo
+  const setMyDetails = game?.is_player_one ? setDetailsOne : setDetailsTwo
+  const myName = game?.is_player_one ? game.player_one_name : game?.player_two_name
+  const pendingRound = game?.rounds?.find((round) => !round.player_one_submitted || !round.player_two_submitted)
 
   const refreshGame = useCallback(async (activeSession = session) => {
     if (!activeSession || !supabase) return
@@ -177,54 +181,32 @@ function App() {
 
   async function saveRound(event) {
     event.preventDefault()
-    const one = totalDetails(detailsOne)
-    const two = totalDetails(detailsTwo)
-    if (![one, two].every(Number.isSafeInteger)) {
-      setError('Confira os valores informados. Use apenas números inteiros.')
-      return
-    }
-    setBusy(true)
-    setError('')
+    const score = totalDetails(myDetails)
+    if (!Number.isSafeInteger(score)) { setError('Confira os valores informados.'); return }
+    setBusy(true); setError('')
     try {
-      const client = requireSupabase()
-      const args = {
-        p_game_id: session.gameId,
-        p_player_token: session.token,
-        p_player_one_score: one,
-        p_player_two_score: two,
-        p_note: encodeRoundNote(detailsOne, detailsTwo, note.trim()),
-      }
-      const { error: rpcError } = editingRound
-        ? await client.rpc('canastra_update_round', { ...args, p_round_id: editingRound.id })
-        : await client.rpc('canastra_add_round', args)
+      const { error: rpcError } = await requireSupabase().rpc('canastra_submit_player_round', {
+        p_game_id: session.gameId, p_player_token: session.token, p_score: score,
+        p_details: Object.fromEntries(Object.entries(myDetails).map(([key, value]) => [key, key === 'batida' ? value : Number(value || 0)])),
+        p_note: note.trim() || null, p_round_id: editingRound?.id || null,
+      })
       if (rpcError) throw rpcError
-      setDetailsOne(emptyDetails())
-      setDetailsTwo(emptyDetails())
-      setNote('')
-      setEditingRound(null)
+      setDetailsOne(emptyDetails()); setDetailsTwo(emptyDetails()); setNote(''); setEditingRound(null)
       await refreshGame()
-    } catch (err) {
-      setError(err.message || 'Não foi possível salvar a rodada.')
-    } finally {
-      setBusy(false)
-    }
+    } catch (err) { setError(err.message || 'Não foi possível salvar a pontuação.') }
+    finally { setBusy(false) }
   }
 
   function editRound(round) {
     setEditingRound(round)
-    const metadata = decodeRoundNote(round.note)
-    if (metadata) {
-      setDetailsOne({ ...emptyDetails(), ...metadata.one })
-      setDetailsTwo({ ...emptyDetails(), ...metadata.two })
-      setNote(metadata.note || '')
-    } else {
-      setDetailsOne({ ...emptyDetails(), cartas: String(round.player_one_score) })
-      setDetailsTwo({ ...emptyDetails(), cartas: String(round.player_two_score) })
-      setNote(round.note || '')
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    const details = game.is_player_one ? round.player_one_details : round.player_two_details
+    const legacy = decodeRoundNote(round.note)
+    const oldDetails = legacy ? (game.is_player_one ? legacy.one : legacy.two) : null
+    const saved = details && Object.keys(details).length ? details : oldDetails
+    setMyDetails({ ...emptyDetails(), ...(saved || { cartas: String(game.is_player_one ? round.player_one_score : round.player_two_score) }) })
+    setNote(displayRoundNote(round.note) || '')
+    setShowHistory(false)
   }
-
   async function deleteRound(round) {
     if (!window.confirm(`Excluir a rodada ${round.round_number}?`)) return
     setBusy(true)
@@ -317,7 +299,7 @@ function App() {
       </header>
 
       <section className="scoreboard">
-        <div className="score-meta"><span>PARTIDA ATÉ 3.000</span><span>RODADA {game.rounds.length + 1}</span></div>
+        <div className="score-meta"><span>PARTIDA ATÉ 3.000</span><span>RODADA {pendingRound ? pendingRound.round_number : game.rounds.length + 1}</span></div>
         <div className="players">
           <div className="player-score">
             <span className="player-label">{game.player_one_name}</span>
@@ -351,6 +333,7 @@ function App() {
           {editingRound && <button className="text-button" onClick={() => { setEditingRound(null); setDetailsOne(emptyDetails()); setDetailsTwo(emptyDetails()); setNote('') }}>Cancelar</button>}
         </div>
         <form onSubmit={saveRound} className="form-stack">
+          {game.is_player_one && (
           <div className="class-player">
             <div className="class-player-heading"><strong>{game.player_one_name}</strong><span>Total da rodada</span><b>{totalDetails(detailsOne).toLocaleString('pt-BR')}</b></div>
             <div className="class-grid">
@@ -363,6 +346,8 @@ function App() {
               <label>Penalidades (+/-)<input type="number" step="1" value={detailsOne.penalidades} onChange={(e) => setDetailsOne((old) => ({ ...old, penalidades: e.target.value }))} /></label>
             </div>
           </div>
+          )}
+          {!game.is_player_one && (
           <div className="class-player">
             <div className="class-player-heading"><strong>{game.player_two_name || 'Jogador 2'}</strong><span>Total da rodada</span><b>{totalDetails(detailsTwo).toLocaleString('pt-BR')}</b></div>
             <div className="class-grid">
@@ -375,13 +360,15 @@ function App() {
               <label>Penalidades (+/-)<input type="number" step="1" value={detailsTwo.penalidades} onChange={(e) => setDetailsTwo((old) => ({ ...old, penalidades: e.target.value }))} /></label>
             </div>
           </div>
+          )}
           <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={100} placeholder="Observação (opcional)" />
           <button className="primary" type="submit" disabled={busy || !game.player_two_name}>{busy ? 'Salvando...' : editingRound ? 'Salvar correção' : 'Adicionar rodada'}</button>
         </form>
         <p className="hint">Informe a quantidade de canastras; cartas e penalidades aceitam valores positivos ou negativos. O total é calculado automaticamente.</p>
       </section>
 
-      <section className="history">
+      <button className="history-toggle" onClick={() => setShowHistory((v) => !v)}>{showHistory ? "Ocultar rodadas" : `Ver rodadas (${game.rounds.length})`}</button>
+      {showHistory && <section className="history">
         <div className="section-heading"><div><p className="eyebrow">ACOMPANHAMENTO</p><h2>Rodadas</h2></div><span className="round-count">{game.rounds.length}</span></div>
         {game.rounds.length === 0 ? (
           <div className="empty">As pontuações lançadas aparecerão aqui.</div>
@@ -396,10 +383,10 @@ function App() {
             ))}
           </div>
         )}
-      </section>
+      </section>}
 
       {error && <p className="error">{error}</p>}
-      <footer className="footer"><span>Sincronização automática entre os celulares</span><button onClick={() => refreshGame().catch((err) => setError(err.message))}>Atualizar</button></footer>
+      <footer className="footer"><span>{myName} · pontuação individual sincronizada</span><button onClick={() => refreshGame().catch((err) => setError(err.message))}>Atualizar</button></footer>
     </main>
   )
 }

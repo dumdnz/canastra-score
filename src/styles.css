@@ -380,3 +380,17 @@ html:has(.game-shell.cards-screen),body:has(.game-shell.cards-screen),#root:has(
 .playing-card{position:relative}
 .playing-card i{align-self:flex-start}
 .cards-screen .hand-fan .hand-card .playing-card{justify-content:space-between}
+
+
+/* Mesa: placar fora da área de jogo e combinações próprias sempre visíveis */
+.cards-screen .my-melds-strip{flex:0 0 auto;min-width:0;display:flex;flex-direction:column;gap:5px;padding:6px 7px;border:1px solid #e5e5e5;border-radius:9px;background:#fafafa}
+.cards-screen .my-melds-strip>.meld-head{min-height:17px}
+.cards-screen .my-melds-strip>.meld-head strong{font-size:9px}
+.cards-screen .my-melds-strip>.meld-head span{font-size:9px}
+.cards-screen .my-melds-list{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:1px 1px 4px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.cards-screen .my-meld-mini{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:3px;max-width:100%}
+.cards-screen .my-meld-mini .meld-row{flex-wrap:nowrap;min-height:36px;padding:3px;gap:2px}
+.cards-screen .my-meld-mini .playing-card.small{width:23px;height:33px;font-size:8px;padding:2px}
+.cards-screen .my-meld-mini .playing-card.small i{font-size:8px}
+.cards-screen .my-meld-mini .meld-add{padding:3px 6px;font-size:8px}
+.cards-screen .empty-my-melds{margin:0;color:#888;font-size:9px}

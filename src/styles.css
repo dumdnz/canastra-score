@@ -335,3 +335,24 @@ html:has(.game-shell.cards-screen),body:has(.game-shell.cards-screen),#root:has(
  .cards-screen .cards-status strong{font-size:9px}
  .cards-screen .card-actions button{font-size:9px}
 }
+
+
+/* Functional slide-in navigation drawer */
+.menu-trigger{display:flex;align-items:center;gap:10px;align-self:flex-start;min-height:38px;padding:0 12px;border:1px solid #e2e2e2;border-radius:10px;background:#fff;color:#111;font-size:12px;font-weight:700}
+.menu-trigger>span:first-child{font-size:19px;line-height:1}
+.sidebar-backdrop{position:fixed;inset:0;z-index:1000;display:flex;align-items:stretch;justify-content:flex-start;background:rgba(0,0,0,.42);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.game-sidebar{width:min( min(84vw, 340px), 340px);height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:#fff;box-shadow:12px 0 35px #0002;animation:sidebar-in .2s ease-out}
+@keyframes sidebar-in{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+.sidebar-heading{display:flex;align-items:center;justify-content:space-between;padding-bottom:22px;border-bottom:1px solid #eee}
+.sidebar-heading .eyebrow{font-size:9px;letter-spacing:2px;color:#888}
+.sidebar-heading h2{margin-top:5px;font-size:20px}
+.sidebar-close{width:36px;height:36px;border-radius:50%;background:#f2f2f2;color:#111;font-size:25px;line-height:1}
+.sidebar-nav{display:flex;flex-direction:column;gap:7px;padding-top:16px}
+.sidebar-nav button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:58px;padding:11px 12px;border:1px solid #e8e8e8;border-radius:10px;background:#fff;color:#111;text-align:left}
+.sidebar-nav button span{font-size:13px;font-weight:700}
+.sidebar-nav button small{font-size:10px;color:#888}
+.sidebar-nav button.active{border-color:#111;background:#111;color:#fff}
+.sidebar-nav button.active small{color:#bbb}
+.sidebar-footer{margin-top:auto;padding-top:14px;border-top:1px solid #eee}
+.sidebar-footer button{width:100%;min-height:42px;border-radius:9px;background:#f2f2f2;color:#555;font-size:12px;font-weight:700}
+@media(min-width:600px){.game-sidebar{width:340px}}

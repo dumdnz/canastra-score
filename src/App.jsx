@@ -385,7 +385,7 @@ function App() {
   }
 
   return (
-    <main className="shell game-shell">
+    <main className={"shell game-shell" + (showCards ? " cards-screen" : "")}>
       <header className="game-header">
         <div className="brand"><span className="brand-mark">C</span><span>CANASTRA</span></div>
         <button className="text-button" onClick={leaveGame}>Sair</button>
@@ -539,7 +539,7 @@ function App() {
       </section>}
 
       {error && <p className="error">{error}</p>}
-      <footer className="footer"><span>{myName} · pontuação individual sincronizada</span><button onClick={() => refreshGame().catch((err) => setError(err.message))}>Atualizar</button></footer>
+      {!showCards && <footer className="footer"><span>{myName} · pontuação individual sincronizada</span><button onClick={() => refreshGame().catch((err) => setError(err.message))}>Atualizar</button></footer>}
     </main>
   )
 }

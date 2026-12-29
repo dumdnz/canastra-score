@@ -371,7 +371,53 @@ function App() {
         )}
       </section>
 
-      {game.player_two_name ? <section className="entry-card">
+      {game.player_two_name && (
+        <div className="mode-switch">
+          <button className={!showCards ? 'active' : ''} onClick={() => setShowCards(false)}>Placar</button>
+          <button className={showCards ? 'active' : ''} onClick={() => setShowCards(true)}>Jogo de cartas</button>
+        </div>
+      )}
+
+      {showCards && game.player_two_name ? (
+        <section className="cards-table">
+          {!cardState?.started ? (
+            <div className="cards-start">
+              <p className="eyebrow">PARTIDA DE CARTAS</p>
+              <h2>Começar a canastra</h2>
+              <p>Serão distribuídas 11 cartas para cada jogador e dois mortos de 11 cartas.</p>
+              <button className="primary" disabled={cardBusy} onClick={startCards}>{cardBusy ? 'Preparando...' : 'Distribuir cartas'}</button>
+            </div>
+          ) : (
+            <>
+              <div className="cards-status">
+                <div><span>VEZ DE</span><strong>{cardState.turn_player === cardState.my_player ? 'Você' : (cardState.my_player === 1 ? game.player_two_name : game.player_one_name)}</strong></div>
+                <div><span>MONTE</span><strong>{cardState.stock_count}</strong></div>
+                <div><span>ADVERSÁRIO</span><strong>{cardState.opponent_hand_count} cartas</strong></div>
+              </div>
+              <div className="table-zones">
+                <button className="pile" disabled={cardBusy || cardState.turn_player !== cardState.my_player || cardState.phase !== 'draw'} onClick={() => cardAction('draw_stock')}><span className="card-back">C</span><small>COMPRAR · {cardState.stock_count}</small></button>
+                <div className="pile">{cardState.discard_pile?.length ? <PlayingCard card={cardState.discard_pile[cardState.discard_pile.length - 1]} /> : <div className="empty-pile">Lixo vazio</div>}<small>LIXO · {cardState.discard_pile?.length || 0}</small></div>
+                <button className="secondary take-discard" disabled={cardBusy || cardState.turn_player !== cardState.my_player || cardState.phase !== 'draw'} onClick={() => cardAction('take_discard')}>Recolher lixo inteiro</button>
+              </div>
+              <div className="meld-area">
+                <div className="meld-head"><strong>Seus jogos baixados</strong><span>{cardState.my_melds?.length || 0}</span></div>
+                {cardState.my_melds?.map((meld) => <div className="meld-row" key={meld.id}>{meld.cards.map((card) => <PlayingCard key={card.id} card={card} small />)}</div>)}
+                <div className="meld-head opponent-meld"><strong>Jogos do adversário</strong><span>{cardState.opponent_melds?.length || 0}</span></div>
+                {cardState.opponent_melds?.map((meld) => <div className="meld-row" key={meld.id}>{meld.cards.map((card) => <PlayingCard key={card.id} card={card} small />)}</div>)}
+              </div>
+              <div className="hand-area">
+                <div className="meld-head"><strong>Sua mão</strong><span>{cardState.my_hand?.length || 0} cartas</span></div>
+                <div className="hand-grid">{cardState.my_hand?.map((card) => <button key={card.id} className={selectedCards.includes(card.id) ? 'hand-card selected' : 'hand-card'} onClick={() => setSelectedCards((old) => old.includes(card.id) ? old.filter((id) => id !== card.id) : [...old, card.id])}><PlayingCard card={card} /></button>)}</div>
+                <div className="card-actions">
+                  <button className="secondary" disabled={cardBusy || cardState.turn_player !== cardState.my_player || cardState.phase !== 'discard' || selectedCards.length < 3} onClick={() => cardAction('lay_meld', selectedCards)}>Baixar jogo ({selectedCards.length})</button>
+                  <button className="primary" disabled={cardBusy || cardState.turn_player !== cardState.my_player || cardState.phase !== 'discard' || selectedCards.length !== 1} onClick={() => cardAction('discard', selectedCards)}>Descartar</button>
+                </div>
+                <p className="hint">{cardState.turn_player !== cardState.my_player ? 'Aguarde a jogada do adversário.' : cardState.phase === 'draw' ? 'Compre do monte ou recolha o lixo inteiro.' : 'Selecione cartas do mesmo valor para baixar ou uma carta para descartar.'}</p>
+              </div>
+            </>
+          )}
+        </section>
+      ) : game.player_two_name ? <section className="entry-card">
         <div className="section-heading">
           <div><p className="eyebrow">NOVA RODADA</p><h2>{editingRound ? `Editar rodada ${editingRound.round_number}` : 'Lançar pontuação'}</h2></div>
           {editingRound && <button className="text-button" onClick={() => { setEditingRound(null); setDetailsOne(emptyDetails()); setDetailsTwo(emptyDetails()); setNote('') }}>Cancelar</button>}

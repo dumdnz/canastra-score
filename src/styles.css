@@ -359,5 +359,6 @@ html:has(.game-shell.cards-screen),body:has(.game-shell.cards-screen),#root:has(
 
 /* Place the navigation trigger in the former brand-mark position */
 .game-header .brand{display:flex;align-items:center;gap:12px}
-.menu-trigger-icon{width:48px;height:48px;min-height:48px;min-width:48px;justify-content:center;padding:0;border-radius:13px;background:#111;color:#fff;border:1px solid #111}
-.menu-trigger-icon>span:first-child{font-size:23px;line-height:1;font-weight:400}
+.menu-trigger-icon{width:28px;height:28px;min-height:28px;min-width:28px;justify-content:center;padding:0;border-radius:8px;background:#111;color:#fff;border:1px solid #111;font-size:16px;letter-spacing:0}
+.sidebar-brand{display:flex;align-items:center;gap:10px}
+.sidebar-brand .brand-mark{flex-shrink:0}

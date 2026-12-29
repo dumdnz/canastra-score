@@ -465,7 +465,7 @@ function App() {
             <div className="cards-start">
               <p className="eyebrow">PARTIDA DE CARTAS</p>
               <h2>Começar a canastra</h2>
-              <p>Serão distribuídas 11 cartas para cada jogador e dois mortos de 11 cartas.</p>
+              <p>Serão distribuídas 11 cartas para cada jogador e dois mortos de 11 cartas. Baixe jogos com pelo menos três cartas em sequência do mesmo naipe.</p>
               <button className="primary" disabled={cardBusy} onClick={startCards}>{cardBusy ? 'Preparando...' : 'Distribuir cartas'}</button>
             </div>
           ) : (
@@ -508,7 +508,7 @@ function App() {
                   <button className="secondary" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length < 3} onClick={() => !previewCards && cardAction('lay_meld', selectedCards)}>Baixar jogo ({selectedCards.length})</button>
                   <button className="primary" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length !== 1} onClick={() => !previewCards && cardAction('discard', selectedCards)}>Descartar</button>
                 </div>
-                <p className="hint">{visibleCardState.turn_player !== visibleCardState.my_player ? 'Aguarde a jogada do adversário.' : visibleCardState.phase === 'draw' ? 'Compre do monte ou recolha o lixo inteiro.' : 'Selecione cartas do mesmo valor para baixar ou uma carta para descartar.'}</p>
+                <p className="hint">{visibleCardState.turn_player !== visibleCardState.my_player ? 'Aguarde a jogada do adversário.' : visibleCardState.phase === 'draw' ? 'Compre do monte ou recolha o lixo inteiro.' : 'Selecione pelo menos três cartas em sequência do mesmo naipe para baixar, ou uma carta para descartar.'}</p>
               </div>
             </>
           )}

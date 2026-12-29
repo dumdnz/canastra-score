@@ -100,3 +100,35 @@ begin
   end if;
 end;
 $test$;
+
+-- Empty stock ends the round only when the current player cannot legally take the discard pile.
+do $test$
+declare
+  v_game uuid;
+  v_token text := 'empty-stock-regression-token';
+  v_hash text;
+  v_state jsonb;
+  v_hand jsonb;
+  v_discard jsonb;
+begin
+  v_hash:=encode(extensions.digest(convert_to(v_token,'UTF8'),'sha256'),'hex');
+  v_game:=gen_random_uuid();
+  insert into canastra_private.games(id,invite_code_hash,player_one_name,player_two_name,player_one_token_hash,player_two_token_hash)
+  values(v_game,encode(extensions.digest(convert_to(v_game::text,'UTF8'),'sha256'),'hex'),'Teste 1','Teste 2',v_hash,repeat('d',64));
+  v_hand:='[
+    {"id":"a","rank":"A","suit":"clubs","wild":false},{"id":"b","rank":"4","suit":"clubs","wild":false},
+    {"id":"c","rank":"5","suit":"clubs","wild":false},{"id":"d","rank":"6","suit":"clubs","wild":false},
+    {"id":"e","rank":"8","suit":"clubs","wild":false},{"id":"f","rank":"9","suit":"clubs","wild":false},
+    {"id":"g","rank":"10","suit":"clubs","wild":false},{"id":"h","rank":"J","suit":"clubs","wild":false},
+    {"id":"i","rank":"Q","suit":"clubs","wild":false},{"id":"j","rank":"K","suit":"clubs","wild":false},
+    {"id":"k","rank":"A","suit":"diamonds","wild":false}
+  ]'::jsonb;
+  v_discard:='[{"id":"top","rank":"7","suit":"spades","wild":false}]'::jsonb;
+  insert into canastra_private.card_state(game_id,status,turn_player,phase,stock,discard_pile,hands)
+  values(v_game,'playing',1,'draw','[]'::jsonb,v_discard,jsonb_build_object('1',v_hand,'2','[]'::jsonb));
+  v_state:=public.canastra_end_empty_stock(v_game,v_token);
+  if v_state->>'status'<>'finished' or v_state->'round_result'->>'reason'<>'stock_empty' then
+    raise exception 'Empty stock did not end the round: %',v_state;
+  end if;
+end;
+$test$;

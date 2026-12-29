@@ -411,7 +411,7 @@ function App() {
           <span style={{ width: `${Math.min(100, totals.two / 3000 * 100)}%` }} />
         </div>
         {winner && <div className="winner">Vencedor: {winner}</div>}
-        {!game.player_two_name && (
+        {!showCards && !game.player_two_name && (
           <div className="invite-panel">
             <p>Convide o segundo jogador para começar.</p>
             <strong>{session.inviteCode}</strong>

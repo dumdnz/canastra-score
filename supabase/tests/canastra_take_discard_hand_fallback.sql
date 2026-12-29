@@ -58,7 +58,7 @@ insert into discard_meld_trigger_fixture values (
   ))
 );
 update discard_meld_trigger_fixture set discard_pile='[]'::jsonb, phase='discard';
-do $
+do $$
 declare v_required text;
 begin
   select required_meld_card_id into v_required from discard_meld_trigger_fixture;
@@ -83,6 +83,6 @@ begin
   select required_meld_card_id into v_required from discard_meld_trigger_fixture;
   if v_required is not null then raise exception 'Mandatory state should clear after the top card is melded'; end if;
 end;
-$;
+$$;
 
 rollback;

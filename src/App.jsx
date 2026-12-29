@@ -457,8 +457,8 @@ function App() {
         <p className="hint">{pendingRound && myRoundSubmitted ? 'Sua pontuação já foi registrada. Aguardando o outro jogador.' : 'Você registra apenas sua pontuação. O total é calculado automaticamente.'}</p>
       </section> : <div className="waiting-status">Aguardando o segundo jogador entrar na partida.</div>}
 
-      <button className="history-toggle" onClick={() => setShowHistory((v) => !v)}>{showHistory ? "Ocultar rodadas" : `Ver rodadas (${game.rounds.length})`}</button>
-      {showHistory && <section className="history">
+      {!showCards && <button className="history-toggle" onClick={() => setShowHistory((v) => !v)}>{showHistory ? "Ocultar rodadas" : `Ver rodadas (${game.rounds.length})`}</button>}
+      {showHistory && !showCards && <section className="history">
         <div className="section-heading"><div><p className="eyebrow">ACOMPANHAMENTO</p><h2>Rodadas</h2></div><span className="round-count">{game.rounds.length}</span></div>
         {game.rounds.length === 0 ? (
           <div className="empty">As pontuações lançadas aparecerão aqui.</div>
@@ -479,6 +479,13 @@ function App() {
       <footer className="footer"><span>{myName} · pontuação individual sincronizada</span><button onClick={() => refreshGame().catch((err) => setError(err.message))}>Atualizar</button></footer>
     </main>
   )
+}
+
+function PlayingCard({ card, small = false }) {
+  const rank = card.rank === 'JOKER' ? 'JK' : card.rank
+  const suit = { hearts: '♥', diamonds: '♦', clubs: '♣', spades: '♠', joker: '★' }[card.suit] || ''
+  const red = card.suit === 'hearts' || card.suit === 'diamonds' || card.suit === 'joker'
+  return <span className={'playing-card ' + (red ? 'red ' : '') + (small ? 'small' : '')}><b>{rank}</b><i>{suit}</i></span>
 }
 
 export default App

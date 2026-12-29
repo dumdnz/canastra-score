@@ -160,3 +160,9 @@ h2{font:600 21px 'Space Grotesk',sans-serif;letter-spacing:-.5px;margin:0}
 .card-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .card-actions button{height:44px;font-size:11px}
 @media(max-width:380px){.cards-table{padding:10px}.hand-grid{gap:5px}.playing-card{padding:4px;font-size:13px}.playing-card i{font-size:14px}}
+
+.meld-block{display:flex;flex-direction:column;gap:5px}
+.meld-add{align-self:flex-start;padding:5px 8px;border:1px solid #ddd;border-radius:7px;background:#fff;color:#333;font-size:9px;font-weight:700}
+.meld-add:disabled{opacity:.35}
+.round-result{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #111;border-radius:10px;font-size:12px}
+.round-result strong{font-size:14px}

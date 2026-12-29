@@ -177,7 +177,7 @@ h2{font:600 21px 'Space Grotesk',sans-serif;letter-spacing:-.5px;margin:0}
 .quick-menu-items button.active{background:#111;color:#fff}
 .demo-label{grid-column:1/-1;display:block;padding-bottom:5px;color:#111!important;font-size:9px!important;letter-spacing:.8px}
 .next-round-button{width:100%;margin-top:8px;height:42px}
-.cards-status{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cards-status{grid-template-columns:repeat(4,minmax(0,1fr))}
 .cards-status .demo-label{grid-column:1/-1}
 .history{border:1px solid #e8e8e8;border-radius:12px;padding:12px}
 @media(max-width:380px){.quick-menu-items button{font-size:10px}.cards-status{padding:9px;gap:5px}}

@@ -98,6 +98,15 @@ function App() {
   const pendingRound = game?.rounds?.find((round) => !round.player_one_submitted || !round.player_two_submitted)
   const myRoundSubmitted = pendingRound ? (game.is_player_one ? pendingRound.player_one_submitted : pendingRound.player_two_submitted) : false
 
+  const refreshCardState = useCallback(async (activeSession = session) => {
+    if (!activeSession || !supabase) return
+    const { data, error: requestError } = await supabase.rpc('canastra_get_card_state', {
+      p_game_id: activeSession.gameId, p_player_token: activeSession.token,
+    })
+    if (requestError) throw requestError
+    setCardState(data)
+  }, [session])
+
   const refreshGame = useCallback(async (activeSession = session) => {
     if (!activeSession || !supabase) return
     const { data, error: requestError } = await supabase.rpc('canastra_get_game', {

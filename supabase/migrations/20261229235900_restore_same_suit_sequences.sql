@@ -7,7 +7,7 @@ DECLARE v_total integer; v_wild integer; v_natural integer; v_suit text; v_min i
 BEGIN
  IF jsonb_typeof(coalesce(p_cards,'null'::jsonb))<>'array' THEN RETURN false; END IF;
  v_total:=jsonb_array_length(p_cards); IF v_total<3 OR v_total>13 THEN RETURN false; END IF;
- SELECT count(*) FILTER(WHERE coalesce(c->>'wild','false')='true'),count(*) FILTER(WHERE coalesce(c->>'wild','false')<>'true'),min(c->>'suit')
+ SELECT count(*) FILTER(WHERE coalesce(c->>'wild','false')='true'),count(*) FILTER(WHERE coalesce(c->>'wild','false')<>'true'),min(c->>'suit') FILTER(WHERE coalesce(c->>'wild','false')<>'true')
  INTO v_wild,v_natural,v_suit FROM jsonb_array_elements(p_cards) c;
  IF v_natural<2 OR v_wild>3 OR v_wild>v_natural THEN RETURN false; END IF;
  IF EXISTS(SELECT 1 FROM jsonb_array_elements(p_cards) c WHERE coalesce(c->>'wild','false')<>'true' AND (c->>'rank'='3' OR c->>'suit' IS DISTINCT FROM v_suit)) THEN RETURN false; END IF;

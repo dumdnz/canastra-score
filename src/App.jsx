@@ -575,7 +575,7 @@ function App() {
 }
 
 function PlayingCard({ card, small = false }) {
-  const rank = card.rank === 'JOKER' ? 'JK' : card.rank
+  const rank = card.rank === 'JOKER' ? 'COR' : card.rank
   const suit = { hearts: '♥', diamonds: '♦', clubs: '♣', spades: '♠', joker: '★' }[card.suit] || ''
   const red = card.suit === 'hearts' || card.suit === 'diamonds' || card.suit === 'joker'
   return <span className={'playing-card ' + (red ? 'red ' : '') + (small ? 'small' : '')}><b>{rank}</b><i>{suit}</i></span>

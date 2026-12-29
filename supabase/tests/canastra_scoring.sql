@@ -54,11 +54,11 @@ begin
   v_game:=gen_random_uuid();
   insert into canastra_private.games(id,invite_code_hash,player_one_name,player_two_name,player_one_token_hash,player_two_token_hash)
   values(v_game,encode(extensions.digest(convert_to(v_game::text,'UTF8'),'sha256'),'hex'),'Teste 1','Teste 2',v_hash,repeat('b',64));
-  v_meld:=jsonb_build_array(jsonb_build_object('id','meld-a','rank','9','cards',jsonb_build_array(
-    jsonb_build_object('id','m1','rank','9','suit','clubs','wild',false),
-    jsonb_build_object('id','m2','rank','9','suit','hearts','wild',false)
+  v_meld:=jsonb_build_array(jsonb_build_object('id','meld-a','rank','SEQUENCE','suit','clubs','cards',jsonb_build_array(
+    jsonb_build_object('id','m1','rank','4','suit','clubs','wild',false),
+    jsonb_build_object('id','m2','rank','5','suit','clubs','wild',false)
   )));
-  v_hand:=jsonb_build_array(jsonb_build_object('id','h1','rank','9','suit','spades','wild',false));
+  v_hand:=jsonb_build_array(jsonb_build_object('id','h1','rank','6','suit','clubs','wild',false));
   v_dead:='[{"id":"d1","rank":"4","suit":"clubs","wild":false},{"id":"d2","rank":"5","suit":"clubs","wild":false},{"id":"d3","rank":"6","suit":"clubs","wild":false},{"id":"d4","rank":"7","suit":"clubs","wild":false},{"id":"d5","rank":"8","suit":"clubs","wild":false},{"id":"d6","rank":"9","suit":"clubs","wild":false},{"id":"d7","rank":"10","suit":"clubs","wild":false},{"id":"d8","rank":"J","suit":"clubs","wild":false},{"id":"d9","rank":"Q","suit":"clubs","wild":false},{"id":"d10","rank":"K","suit":"clubs","wild":false},{"id":"d11","rank":"A","suit":"clubs","wild":false}]'::jsonb;
   insert into canastra_private.card_state(game_id,status,turn_player,phase,hands,dead_piles,melds)
   values(v_game,'playing',1,'discard',jsonb_build_object('1',v_hand,'2','[]'::jsonb),jsonb_build_object('1',v_dead,'2','[]'::jsonb),jsonb_build_object('1',v_meld,'2','[]'::jsonb));
@@ -83,19 +83,19 @@ begin
   v_game:=gen_random_uuid();
   insert into canastra_private.games(id,invite_code_hash,player_one_name,player_two_name,player_one_token_hash,player_two_token_hash)
   values(v_game,encode(extensions.digest(convert_to(v_game::text,'UTF8'),'sha256'),'hex'),'Teste 1','Teste 2',v_hash,repeat('c',64));
-  v_meld:=jsonb_build_array(jsonb_build_object('id','meld-b','rank','9','cards',jsonb_build_array(
-    jsonb_build_object('id','m1','rank','9','suit','clubs','wild',false),
+  v_meld:=jsonb_build_array(jsonb_build_object('id','meld-b','rank','SEQUENCE','suit','hearts','cards',jsonb_build_array(
+    jsonb_build_object('id','m1','rank','8','suit','hearts','wild',false),
     jsonb_build_object('id','m2','rank','9','suit','hearts','wild',false),
-    jsonb_build_object('id','m3','rank','9','suit','spades','wild',false),
-    jsonb_build_object('id','m4','rank','9','suit','diamonds','wild',false),
-    jsonb_build_object('id','m5','rank','9','suit','clubs','wild',false),
-    jsonb_build_object('id','m6','rank','9','suit','hearts','wild',false)
+    jsonb_build_object('id','m3','rank','10','suit','hearts','wild',false),
+    jsonb_build_object('id','m4','rank','J','suit','hearts','wild',false),
+    jsonb_build_object('id','m5','rank','Q','suit','hearts','wild',false),
+    jsonb_build_object('id','m6','rank','K','suit','hearts','wild',false)
   )));
-  v_hand:=jsonb_build_array(jsonb_build_object('id','h2','rank','9','suit','spades','wild',false));
+  v_hand:=jsonb_build_array(jsonb_build_object('id','h2','rank','A','suit','hearts','wild',false));
   insert into canastra_private.card_state(game_id,status,turn_player,phase,hands,dead_taken,melds)
   values(v_game,'playing',1,'discard',jsonb_build_object('1',v_hand,'2','[]'::jsonb),'{"1":true,"2":false}'::jsonb,jsonb_build_object('1',v_meld,'2','[]'::jsonb));
   v_state:=public.canastra_add_to_meld(v_game,v_token,'meld-b','["h2"]'::jsonb);
-  if v_state->>'status'<>'finished' or v_state->'round_result'->>'player_one_total'<>'670' then
+  if v_state->>'status'<>'finished' or v_state->'round_result'->>'player_one_total'<>'680' then
     raise exception 'Final meld extension did not finish and score the round correctly: %',v_state;
   end if;
 end;

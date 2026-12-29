@@ -84,42 +84,43 @@ h2{font:600 21px 'Space Grotesk',sans-serif;letter-spacing:-.5px;margin:0}
 .check-line{display:flex;align-items:center;gap:9px;font-size:11px}
 .check-line input{width:18px;height:18px;margin:0;accent-color:#111}
 
-.game-shell{height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom));gap:8px}
-.game-header{margin-bottom:0;min-height:30px;flex-shrink:0}
-.scoreboard{padding:12px 16px;margin:0;flex-shrink:0;border-radius:14px}
-.score-meta{font-size:8px}
-.players{margin:10px 0 9px}
-.player-score strong{font-size:clamp(26px,7vw,34px);margin:2px 0}
-.score-caption{font-size:7px}
-.progress-track{height:3px}
-.winner{margin-top:8px;font-size:11px}
-.entry-card{padding:12px 14px;margin:0;overflow:hidden;flex:1;min-height:0}
-.entry-card .section-heading{margin-bottom:8px}
-.entry-card h2{font-size:18px}
-.entry-card .eyebrow{font-size:8px;margin-bottom:3px}
-.entry-card .form-stack{gap:7px}
-.class-player{padding:0;border:0;gap:7px}
-.class-player-heading{grid-template-columns:1fr auto;gap:2px}
-.class-player-heading strong{font-size:12px}
-.class-player-heading span{font-size:9px}
-.class-player-heading b{font-size:21px}
-.class-grid{gap:7px}
-.class-grid label,.class-player>label:not(.check-line){font-size:9px;gap:3px}
-.class-grid input,.class-player select{height:34px;border-radius:8px;font-size:13px}
-.class-player .check-line{font-size:10px}
-.class-player .check-line input{width:15px;height:15px}
-.entry-card input:not([type=checkbox]){height:36px}
-.entry-card .primary{height:40px;flex-shrink:0}
-.entry-card .hint{font-size:9px;margin:5px 0 0}
-.entry-card form>input{height:34px}
-.history-toggle{flex-shrink:0;background:#f1f1f1;color:#111;border-radius:9px;height:32px;font-size:10px;font-weight:700}
-.history{overflow:auto;min-height:0;flex:1}
-.footer{margin:0;flex-shrink:0;font-size:9px}
-@media(max-height:760px){
- .scoreboard{padding:8px 12px}
- .players{margin:6px 0}
- .entry-card{padding:8px 10px}
- .class-grid input,.class-player select{height:30px}
- .entry-card .primary{height:36px}
- .entry-card .hint{display:none}
+.game-shell{min-height:100svh;height:auto;overflow:visible;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom));gap:10px}
+.game-header{margin-bottom:0;min-height:34px;flex-shrink:0}
+.scoreboard{padding:14px 16px;margin:0;flex-shrink:0;border-radius:16px}
+.score-meta{font-size:9px}
+.players{margin:12px 0 10px}
+.player-score strong{font-size:clamp(28px,7vw,36px);margin:2px 0}
+.score-caption{font-size:8px}
+.progress-track{height:4px}
+.winner{margin-top:8px;font-size:12px}
+.entry-card{padding:14px;margin:0;overflow:visible;flex:none;min-height:0}
+.entry-card .section-heading{margin-bottom:10px}
+.entry-card h2{font-size:20px}
+.entry-card .eyebrow{font-size:9px;margin-bottom:4px}
+.entry-card .form-stack{gap:9px}
+.class-player{padding:0;border:0;gap:9px}
+.class-player-heading{grid-template-columns:1fr auto;gap:3px}
+.class-player-heading strong{font-size:13px}
+.class-player-heading span{font-size:10px}
+.class-player-heading b{font-size:23px}
+.class-grid{gap:9px}
+.class-grid label,.class-player>label:not(.check-line){font-size:10px;gap:4px}
+.class-grid input,.class-player select{height:42px;border-radius:9px;font-size:15px}
+.class-player .check-line{font-size:12px}
+.class-player .check-line input{width:18px;height:18px}
+.entry-card input:not([type=checkbox]){height:42px}
+.entry-card .primary{height:48px;flex-shrink:0}
+.entry-card .hint{font-size:10px;margin:6px 0 0}
+.entry-card form>input{height:42px}
+.waiting-card p:not(.eyebrow){color:#777;font-size:13px;line-height:1.5;margin:8px 0 14px}
+.waiting-card .secondary{width:100%;height:46px}
+.history-toggle{flex-shrink:0;background:#f1f1f1;color:#111;border-radius:10px;min-height:42px;font-size:12px;font-weight:700}
+.history{overflow:visible;min-height:0;flex:none}
+.footer{margin:4px 0 0;flex-shrink:0;font-size:10px}
+@media(max-width:380px){
+ .game-shell{padding-left:16px;padding-right:16px}
+ .entry-card{padding:12px}
+ .class-grid{gap:7px}
+ .class-grid label{font-size:9px}
 }
+

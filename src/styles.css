@@ -286,3 +286,52 @@ html:has(.game-shell.cards-screen),body:has(.game-shell.cards-screen),#root:has(
 }
 
 .cards-screen .empty-stock-end{grid-column:1/-1;width:100%;height:30px;font-size:10px;border:1px solid #ddd;background:#fff}
+
+
+/* Table redesign: clearer hierarchy, readable cards and a contained scroll area for large hands */
+.cards-screen.game-shell{width:min(100%,560px);padding-left:clamp(10px,3vw,18px);padding-right:clamp(10px,3vw,18px);gap:6px;background:#f7f7f7}
+.cards-screen .game-header{padding:0 3px}
+.cards-screen .scoreboard{background:#111;border:1px solid #222;box-shadow:0 2px 8px #0000000d}
+.cards-screen .quick-menu{background:#fff;border:1px solid #e5e5e5}
+.cards-screen .quick-menu summary{padding:0 12px}
+.cards-screen .cards-table{background:#fff;border:1px solid #e4e4e4;box-shadow:0 2px 12px #00000008}
+.cards-screen .cards-status{background:#f2f2f2;color:#111;border:1px solid #e7e7e7;border-radius:9px}
+.cards-screen .cards-status span{color:#777}
+.cards-screen .cards-status strong{color:#111;font-size:11px}
+.cards-screen .cards-status div:first-of-type strong{font-size:12px}
+.cards-screen .table-zones{grid-template-columns:1fr 1fr;gap:8px}
+.cards-screen .pile{background:#fafafa;border:1px solid #dedede;min-height:72px}
+.cards-screen .pile:disabled{opacity:.48}
+.cards-screen .take-discard{background:#111;color:#fff;border-radius:8px}
+.cards-screen .meld-fold{background:#fafafa;border-color:#e2e2e2}
+.cards-screen .meld-fold summary{min-height:26px;display:flex;align-items:center}
+.cards-screen .meld-fold .meld-area{max-height:min(18vh,125px);overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+.cards-screen .meld-row{background:#fff;border-color:#e6e6e6}
+.cards-screen .hand-area{gap:6px;justify-content:stretch}
+.cards-screen .hand-heading{min-height:22px}
+.cards-screen .hand-heading span{font-size:10px;color:#555;font-weight:600}
+.cards-screen .hand-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:clamp(68px,11.5vh,92px);align-content:start;gap:6px;padding:3px 3px 7px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y}
+.cards-screen .hand-card{min-width:0;min-height:0;overflow:visible;border-radius:7px}
+.cards-screen .hand-card .playing-card{height:100%;max-height:none;min-height:0;aspect-ratio:5/7;padding:4px 5px;font-size:clamp(10px,3vw,13px);border:1px solid #d7d7d7;box-shadow:0 2px 3px #0000000c}
+.cards-screen .hand-card.selected{transform:translateY(-3px);outline:2px solid #111;outline-offset:1px;background:#eee}
+.cards-screen .hand-card.selected .playing-card{border-color:#111;box-shadow:0 3px 7px #0002}
+.cards-screen .card-actions{grid-template-columns:1fr 1fr;gap:7px}
+.cards-screen .card-actions button{height:38px;border-radius:8px;font-size:10px}
+.cards-screen .card-actions .primary{background:#111}
+.cards-screen .hand-area .hint{font-size:9px;color:#777;text-align:center;line-height:1.25;margin:0}
+.cards-screen .round-result{background:#fff;border-radius:9px}
+.cards-screen .next-round-button{background:#111}
+.cards-screen .empty-stock-end{border-radius:8px}
+.cards-screen .cards-start{background:#fff;border-radius:10px}
+.cards-screen .playing-card.red{color:#b51f1f}
+@media(max-height:700px){
+ .cards-screen .hand-grid{grid-auto-rows:clamp(58px,10.5vh,76px);gap:4px}
+ .cards-screen .meld-fold .meld-area{max-height:14vh}
+ .cards-screen .hand-area .hint{display:block}
+}
+@media(max-width:380px){
+ .cards-screen .hand-grid{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:clamp(62px,10.5vh,78px);gap:4px}
+ .cards-screen .cards-status{padding:6px 5px}
+ .cards-screen .cards-status strong{font-size:9px}
+ .cards-screen .card-actions button{font-size:9px}
+}

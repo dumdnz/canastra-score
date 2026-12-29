@@ -356,3 +356,8 @@ html:has(.game-shell.cards-screen),body:has(.game-shell.cards-screen),#root:has(
 .sidebar-footer{margin-top:auto;padding-top:14px;border-top:1px solid #eee}
 .sidebar-footer button{width:100%;min-height:42px;border-radius:9px;background:#f2f2f2;color:#555;font-size:12px;font-weight:700}
 @media(min-width:600px){.game-sidebar{width:340px}}
+
+/* Place the navigation trigger in the former brand-mark position */
+.game-header .brand{display:flex;align-items:center;gap:12px}
+.menu-trigger-icon{width:48px;height:48px;min-height:48px;min-width:48px;justify-content:center;padding:0;border-radius:13px;background:#111;color:#fff;border:1px solid #111}
+.menu-trigger-icon>span:first-child{font-size:23px;line-height:1;font-weight:400}

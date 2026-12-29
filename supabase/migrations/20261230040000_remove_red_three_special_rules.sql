@@ -110,8 +110,7 @@ begin
   end loop;
   return false;
 end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.canastra_discard_extends_meld(p_discard jsonb, p_melds jsonb)
  RETURNS boolean
@@ -129,8 +128,7 @@ begin
  end loop;
  return false;
 end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.canastra_hand_can_meld_discard(p_hand jsonb, p_discard jsonb)
  RETURNS boolean
@@ -156,8 +154,7 @@ begin
  end loop;
  return false;
 end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION public.canastra_card_action(p_game_id uuid, p_player_token text, p_action text, p_card_ids jsonb DEFAULT '[]'::jsonb)
  RETURNS jsonb

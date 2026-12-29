@@ -375,3 +375,8 @@ html:has(.game-shell.cards-screen),body:has(.game-shell.cards-screen),#root:has(
 .cards-screen .hand-heading{flex:0 0 auto}
 @media(max-height:700px){.cards-screen .hand-fan{height:clamp(92px,15vh,112px)}.cards-screen .hand-fan .hand-card{top:5px;height:clamp(64px,17vw,76px);width:clamp(45px,13vw,56px)}}
 @media(max-width:380px){.cards-screen .hand-fan{height:104px}.cards-screen .hand-fan .hand-card{width:48px;height:68px}}
+
+/* Card face: suit in the lower-left corner for quick recognition */
+.playing-card{position:relative}
+.playing-card i{align-self:flex-start}
+.cards-screen .hand-fan .hand-card .playing-card{justify-content:space-between}

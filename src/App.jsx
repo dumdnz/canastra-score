@@ -367,12 +367,7 @@ function App() {
           <button className="primary" type="submit" disabled={busy || !game.player_two_name || (!!pendingRound && myRoundSubmitted && !editingRound)}>{busy ? 'Salvando...' : editingRound ? 'Salvar minha correção' : pendingRound && myRoundSubmitted ? 'Aguardando o outro jogador' : 'Confirmar minha pontuação'}</button>
         </form>
         <p className="hint">{pendingRound && myRoundSubmitted ? 'Sua pontuação já foi registrada. Aguardando o outro jogador.' : 'Você registra apenas sua pontuação. O total é calculado automaticamente.'}</p>
-      </section> : <section className="entry-card waiting-card">
-        <p className="eyebrow">AGUARDANDO JOGADOR 2</p>
-        <h2>Convite enviado</h2>
-        <p>Assim que a outra pessoa entrar na partida, os campos para lançar a pontuação aparecerão aqui.</p>
-        <button className="secondary" type="button" onClick={shareInvite}>Compartilhar convite novamente</button>
-      </section>}
+      </section> : <div className="waiting-status">Aguardando o segundo jogador entrar na partida.</div>}
 
       <button className="history-toggle" onClick={() => setShowHistory((v) => !v)}>{showHistory ? "Ocultar rodadas" : `Ver rodadas (${game.rounds.length})`}</button>
       {showHistory && <section className="history">

@@ -366,7 +366,7 @@ function App() {
   }
 
   if (screen === 'loading') {
-    return <main className="shell centered"><div className="loader" /><p>Carregando partida...</p></main>
+    return <main className="shell centered"><header className="brand"><span className="brand-mark">C</span><span>CANASTRA</span></header><div className="loader" /><p>Carregando partida...</p></main>
   }
 
   if (screen !== 'game' || !game) {
@@ -402,7 +402,7 @@ function App() {
     <main className={"shell game-shell" + (showCards ? " cards-screen" : "")}>
       <header className="game-header">
         <div className="brand">
-          <button className="menu-trigger menu-trigger-icon" type="button" aria-expanded={menuOpen} aria-label="Abrir menu da partida" onClick={() => setMenuOpen(true)}><span aria-hidden="true">☰</span></button>
+          <button className="menu-trigger menu-trigger-icon brand-mark" type="button" aria-expanded={menuOpen} aria-label="Abrir menu da partida" onClick={() => setMenuOpen(true)}>C</button>
           <span>CANASTRA</span>
         </div>
         <button className="text-button" onClick={leaveGame}>Sair</button>
@@ -441,7 +441,7 @@ function App() {
         <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)}>
           <aside className="game-sidebar" role="dialog" aria-modal="true" aria-label="Menu da partida" onClick={(event) => event.stopPropagation()}>
             <div className="sidebar-heading">
-              <div><span className="eyebrow">CANASTRA</span><h2>Menu da partida</h2></div>
+              <div className="brand sidebar-brand"><span className="brand-mark">C</span><div><span className="eyebrow">CANASTRA</span><h2>Menu da partida</h2></div></div>
               <button type="button" className="sidebar-close" aria-label="Fechar menu" onClick={() => setMenuOpen(false)}>×</button>
             </div>
             <div className="sidebar-nav">

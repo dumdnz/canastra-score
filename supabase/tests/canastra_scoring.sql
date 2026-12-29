@@ -8,8 +8,8 @@ begin
     '[{"id":"red-meld","cards":[{"id":"red-1","rank":"3","suit":"hearts","wild":false}]}]'::jsonb,
     '[]'::jsonb, true, false
   );
-  if v_score <> 100 then
-    raise exception 'Red three in meld: expected 100, received %', v_score;
+  if v_score <> 5 then
+    raise exception 'Three in meld: expected normal 5 points, received %', v_score;
   end if;
 
   v_score := public.canastra_score_cards(
@@ -17,8 +17,8 @@ begin
     '[{"id":"red-hand","rank":"3","suit":"diamonds","wild":false}]'::jsonb,
     true, false
   );
-  if v_score <> -100 then
-    raise exception 'Red three in hand: expected -100, received %', v_score;
+  if v_score <> -5 then
+    raise exception 'Three in hand: expected normal -5 points, received %', v_score;
   end if;
 
   v_score := public.canastra_score_cards(

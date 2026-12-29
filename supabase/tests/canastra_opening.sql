@@ -18,23 +18,23 @@ begin
   values(v_game,1,1500,0,true,true);
 
   v_hand:=jsonb_build_array(
-    jsonb_build_object('id','k1','rank','K','suit','clubs','wild',false),
-    jsonb_build_object('id','k2','rank','K','suit','diamonds','wild',false),
-    jsonb_build_object('id','k3','rank','K','suit','hearts','wild',false),
-    jsonb_build_object('id','k4','rank','K','suit','spades','wild',false),
-    jsonb_build_object('id','k5','rank','K','suit','clubs','wild',false),
-    jsonb_build_object('id','k6','rank','K','suit','diamonds','wild',false),
-    jsonb_build_object('id','k7','rank','K','suit','hearts','wild',false),
-    jsonb_build_object('id','q1','rank','Q','suit','clubs','wild',false),
-    jsonb_build_object('id','q2','rank','Q','suit','diamonds','wild',false),
-    jsonb_build_object('id','q3','rank','Q','suit','hearts','wild',false),
-    jsonb_build_object('id','discard-me','rank','4','suit','spades','wild',false)
+    jsonb_build_object('id','h8','rank','8','suit','hearts','wild',false),
+    jsonb_build_object('id','h9','rank','9','suit','hearts','wild',false),
+    jsonb_build_object('id','h10','rank','10','suit','hearts','wild',false),
+    jsonb_build_object('id','hj','rank','J','suit','hearts','wild',false),
+    jsonb_build_object('id','hq','rank','Q','suit','hearts','wild',false),
+    jsonb_build_object('id','hk','rank','K','suit','hearts','wild',false),
+    jsonb_build_object('id','ha','rank','A','suit','hearts','wild',false),
+    jsonb_build_object('id','c4','rank','4','suit','clubs','wild',false),
+    jsonb_build_object('id','c5','rank','5','suit','clubs','wild',false),
+    jsonb_build_object('id','c6','rank','6','suit','clubs','wild',false),
+    jsonb_build_object('id','discard-me','rank','7','suit','diamonds','wild',false)
   );
   insert into canastra_private.card_state(game_id,status,turn_player,phase,stock,hands,dead_piles)
   values(v_game,'playing',1,'discard','[]'::jsonb,jsonb_build_object('1',v_hand,'2','[]'::jsonb),
     jsonb_build_object('1','[]'::jsonb,'2','[]'::jsonb));
 
-  v_first_ids:='["k1","k2","k3","k4","k5","k6","k7"]'::jsonb;
+  v_first_ids:='["h8","h9","h10","hj","hq","hk","ha"]'::jsonb;
   v_state:=public.canastra_card_action(v_game,v_token,'lay_meld',v_first_ids);
   if v_state->>'status'<>'playing' then
     raise exception 'First meld should remain in the same turn while opening is incomplete';
@@ -48,7 +48,7 @@ begin
     if position('abertura precisa somar 90 pontos' in lower(sqlerrm))=0 then raise; end if;
   end;
 
-  v_second_ids:='["q1","q2","q3"]'::jsonb;
+  v_second_ids:='["c4","c5","c6"]'::jsonb;
   v_state:=public.canastra_card_action(v_game,v_token,'lay_meld',v_second_ids);
   perform public.canastra_card_action(v_game,v_token,'discard','["discard-me"]'::jsonb);
 

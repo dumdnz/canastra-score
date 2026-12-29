@@ -223,6 +223,18 @@ function App() {
     finally { setCardBusy(false) }
   }
 
+  async function addToMeld(meldId) {
+    setCardBusy(true); setError('')
+    try {
+      const { data, error: rpcError } = await requireSupabase().rpc('canastra_add_to_meld', {
+        p_game_id: session.gameId, p_player_token: session.token, p_meld_id: meldId, p_card_ids: selectedCards,
+      })
+      if (rpcError) throw rpcError
+      setCardState(data); setSelectedCards([])
+    } catch (err) { setError(err.message || 'Não foi possível acrescentar as cartas.') }
+    finally { setCardBusy(false) }
+  }
+
   async function saveRound(event) {
     event.preventDefault()
     const score = totalDetails(myDetails)
@@ -389,6 +401,13 @@ function App() {
             </div>
           ) : (
             <>
+              {cardState.round_result?.winner && (
+                <div className="round-result">
+                  <strong>Rodada encerrada</strong>
+                  <span>Vencedor: {cardState.round_result.winner}</span>
+                  <span>{cardState.round_result.player_one_total} × {cardState.round_result.player_two_total} pontos</span>
+                </div>
+              )}
               <div className="cards-status">
                 <div><span>VEZ DE</span><strong>{cardState.turn_player === cardState.my_player ? 'Você' : (cardState.my_player === 1 ? game.player_two_name : game.player_one_name)}</strong></div>
                 <div><span>MONTE</span><strong>{cardState.stock_count}</strong></div>
@@ -401,7 +420,7 @@ function App() {
               </div>
               <div className="meld-area">
                 <div className="meld-head"><strong>Seus jogos baixados</strong><span>{cardState.my_melds?.length || 0}</span></div>
-                {cardState.my_melds?.map((meld) => <div className="meld-row" key={meld.id}>{meld.cards.map((card) => <PlayingCard key={card.id} card={card} small />)}</div>)}
+                {cardState.my_melds?.map((meld) => <div className="meld-block" key={meld.id}><div className="meld-row">{meld.cards.map((card) => <PlayingCard key={card.id} card={card} small />)}</div><button className="meld-add" disabled={cardBusy || cardState.turn_player !== cardState.my_player || cardState.phase !== 'discard' || selectedCards.length===0} onClick={() => addToMeld(meld.id)}>Acrescentar selecionadas</button></div>)}
                 <div className="meld-head opponent-meld"><strong>Jogos do adversário</strong><span>{cardState.opponent_melds?.length || 0}</span></div>
                 {cardState.opponent_melds?.map((meld) => <div className="meld-row" key={meld.id}>{meld.cards.map((card) => <PlayingCard key={card.id} card={card} small />)}</div>)}
               </div>

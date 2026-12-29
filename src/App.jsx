@@ -3,6 +3,33 @@ import { requireSupabase, supabase } from './lib/supabase'
 
 const STORAGE_KEY = 'canastra-score-session'
 
+const SCORE_META_PREFIX = '__CANASTRA_SCORE_V1__'
+const SCORE_FIELDS = [
+  { key: 'limpa', label: 'Canastra limpa', points: 200 },
+  { key: 'suja', label: 'Canastra suja', points: 100 },
+  { key: 'quinhentos', label: 'Canastra de 500', points: 500 },
+  { key: 'mil', label: 'Canastra de mil', points: 1000 },
+]
+function emptyDetails() {
+  return { limpa: '0', suja: '0', quinhentos: '0', mil: '0', batida: false, morto: '0', cartas: '0', penalidades: '0' }
+}
+function totalDetails(details) {
+  return SCORE_FIELDS.reduce((sum, field) => sum + Number(details[field.key] || 0) * field.points, 0)
+    + (details.batida ? 100 : 0) + Number(details.morto || 0)
+    + Number(details.cartas || 0) + Number(details.penalidades || 0)
+}
+function encodeRoundNote(one, two, note) {
+  return SCORE_META_PREFIX + JSON.stringify({ one, two, note })
+}
+function decodeRoundNote(value) {
+  if (typeof value !== 'string' || !value.startsWith(SCORE_META_PREFIX)) return null
+  try { return JSON.parse(value.slice(SCORE_META_PREFIX.length)) } catch { return null }
+}
+function displayRoundNote(value) {
+  const data = decodeRoundNote(value)
+  return data ? data.note : value
+}
+
 function randomToken(bytes = 32) {
   const data = new Uint8Array(bytes)
   crypto.getRandomValues(data)
@@ -50,8 +77,8 @@ function App() {
   const [screen, setScreen] = useState(session ? 'loading' : 'home')
   const [playerName, setPlayerName] = useState('')
   const [inviteCode, setInviteCode] = useState(new URLSearchParams(location.search).get('code') || '')
-  const [scoreOne, setScoreOne] = useState('')
-  const [scoreTwo, setScoreTwo] = useState('')
+  const [detailsOne, setDetailsOne] = useState(emptyDetails)
+  const [detailsTwo, setDetailsTwo] = useState(emptyDetails)
   const [note, setNote] = useState('')
   const [editingRound, setEditingRound] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -150,10 +177,10 @@ function App() {
 
   async function saveRound(event) {
     event.preventDefault()
-    const one = Number(scoreOne)
-    const two = Number(scoreTwo)
-    if (!Number.isInteger(one) || !Number.isInteger(two)) {
-      setError('Informe a pontuação inteira dos dois jogadores.')
+    const one = totalDetails(detailsOne)
+    const two = totalDetails(detailsTwo)
+    if (![one, two].every(Number.isSafeInteger)) {
+      setError('Confira os valores informados. Use apenas números inteiros.')
       return
     }
     setBusy(true)
@@ -165,14 +192,14 @@ function App() {
         p_player_token: session.token,
         p_player_one_score: one,
         p_player_two_score: two,
-        p_note: note.trim() || null,
+        p_note: encodeRoundNote(detailsOne, detailsTwo, note.trim()),
       }
       const { error: rpcError } = editingRound
         ? await client.rpc('canastra_update_round', { ...args, p_round_id: editingRound.id })
         : await client.rpc('canastra_add_round', args)
       if (rpcError) throw rpcError
-      setScoreOne('')
-      setScoreTwo('')
+      setDetailsOne(emptyDetails())
+      setDetailsTwo(emptyDetails())
       setNote('')
       setEditingRound(null)
       await refreshGame()
@@ -185,9 +212,16 @@ function App() {
 
   function editRound(round) {
     setEditingRound(round)
-    setScoreOne(String(round.player_one_score))
-    setScoreTwo(String(round.player_two_score))
-    setNote(round.note || '')
+    const metadata = decodeRoundNote(round.note)
+    if (metadata) {
+      setDetailsOne({ ...emptyDetails(), ...metadata.one })
+      setDetailsTwo({ ...emptyDetails(), ...metadata.two })
+      setNote(metadata.note || '')
+    } else {
+      setDetailsOne({ ...emptyDetails(), cartas: String(round.player_one_score) })
+      setDetailsTwo({ ...emptyDetails(), cartas: String(round.player_two_score) })
+      setNote(round.note || '')
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -314,17 +348,37 @@ function App() {
       <section className="entry-card">
         <div className="section-heading">
           <div><p className="eyebrow">NOVA RODADA</p><h2>{editingRound ? `Editar rodada ${editingRound.round_number}` : 'Lançar pontuação'}</h2></div>
-          {editingRound && <button className="text-button" onClick={() => { setEditingRound(null); setScoreOne(''); setScoreTwo(''); setNote('') }}>Cancelar</button>}
+          {editingRound && <button className="text-button" onClick={() => { setEditingRound(null); setDetailsOne(emptyDetails()); setDetailsTwo(emptyDetails()); setNote('') }}>Cancelar</button>}
         </div>
         <form onSubmit={saveRound} className="form-stack">
-          <div className="score-inputs">
-            <label><span>{game.player_one_name}</span><input type="number" step="1" value={scoreOne} onChange={(e) => setScoreOne(e.target.value)} placeholder="0" required /></label>
-            <label><span>{game.player_two_name || 'Jogador 2'}</span><input type="number" step="1" value={scoreTwo} onChange={(e) => setScoreTwo(e.target.value)} placeholder="0" required /></label>
+          <div className="class-player">
+            <div className="class-player-heading"><strong>{game.player_one_name}</strong><span>Total da rodada</span><b>{totalDetails(detailsOne).toLocaleString('pt-BR')}</b></div>
+            <div className="class-grid">
+              {SCORE_FIELDS.map((field) => <label key={field.key}>{field.label} · {field.points} pts<input type="number" min="0" step="1" value={detailsOne[field.key]} onChange={(e) => setDetailsOne((old) => ({ ...old, [field.key]: e.target.value }))} /></label>)}
+            </div>
+            <label className="check-line"><input type="checkbox" checked={detailsOne.batida} onChange={(e) => setDetailsOne((old) => ({ ...old, batida: e.target.checked }))} /> Batida (+100)</label>
+            <label>Morto <select value={detailsOne.morto} onChange={(e) => setDetailsOne((old) => ({ ...old, morto: e.target.value }))}><option value="0">Não pontuar (0)</option><option value="100">Pegou o morto (+100)</option><option value="-100">Não pegou o morto (-100)</option></select></label>
+            <div className="class-grid">
+              <label>Cartas (saldo +/-)<input type="number" step="1" value={detailsOne.cartas} onChange={(e) => setDetailsOne((old) => ({ ...old, cartas: e.target.value }))} /></label>
+              <label>Penalidades (+/-)<input type="number" step="1" value={detailsOne.penalidades} onChange={(e) => setDetailsOne((old) => ({ ...old, penalidades: e.target.value }))} /></label>
+            </div>
+          </div>
+          <div className="class-player">
+            <div className="class-player-heading"><strong>{game.player_two_name || 'Jogador 2'}</strong><span>Total da rodada</span><b>{totalDetails(detailsTwo).toLocaleString('pt-BR')}</b></div>
+            <div className="class-grid">
+              {SCORE_FIELDS.map((field) => <label key={field.key}>{field.label} · {field.points} pts<input type="number" min="0" step="1" value={detailsTwo[field.key]} onChange={(e) => setDetailsTwo((old) => ({ ...old, [field.key]: e.target.value }))} /></label>)}
+            </div>
+            <label className="check-line"><input type="checkbox" checked={detailsTwo.batida} onChange={(e) => setDetailsTwo((old) => ({ ...old, batida: e.target.checked }))} /> Batida (+100)</label>
+            <label>Morto <select value={detailsTwo.morto} onChange={(e) => setDetailsTwo((old) => ({ ...old, morto: e.target.value }))}><option value="0">Não pontuar (0)</option><option value="100">Pegou o morto (+100)</option><option value="-100">Não pegou o morto (-100)</option></select></label>
+            <div className="class-grid">
+              <label>Cartas (saldo +/-)<input type="number" step="1" value={detailsTwo.cartas} onChange={(e) => setDetailsTwo((old) => ({ ...old, cartas: e.target.value }))} /></label>
+              <label>Penalidades (+/-)<input type="number" step="1" value={detailsTwo.penalidades} onChange={(e) => setDetailsTwo((old) => ({ ...old, penalidades: e.target.value }))} /></label>
+            </div>
           </div>
           <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={100} placeholder="Observação (opcional)" />
           <button className="primary" type="submit" disabled={busy || !game.player_two_name}>{busy ? 'Salvando...' : editingRound ? 'Salvar correção' : 'Adicionar rodada'}</button>
         </form>
-        <p className="hint">Os dois jogadores podem lançar e corrigir qualquer rodada.</p>
+        <p className="hint">Informe a quantidade de canastras; cartas e penalidades aceitam valores positivos ou negativos. O total é calculado automaticamente.</p>
       </section>
 
       <section className="history">
@@ -336,7 +390,7 @@ function App() {
             {[...game.rounds].reverse().map((round) => (
               <article className={editingRound?.id === round.id ? 'round-row active' : 'round-row'} key={round.id}>
                 <span className="round-number">{String(round.round_number).padStart(2, '0')}</span>
-                <div className="round-values"><strong>{round.player_one_score > 0 ? '+' : ''}{round.player_one_score}</strong><span>×</span><strong>{round.player_two_score > 0 ? '+' : ''}{round.player_two_score}</strong>{round.note && <small>{round.note}</small>}</div>
+                <div className="round-values"><strong>{round.player_one_score > 0 ? '+' : ''}{round.player_one_score}</strong><span>×</span><strong>{round.player_two_score > 0 ? '+' : ''}{round.player_two_score}</strong>{displayRoundNote(round.note) && <small>{displayRoundNote(round.note)}</small>}</div>
                 <div className="round-actions"><button aria-label="Editar rodada" onClick={() => editRound(round)}>Editar</button><button aria-label="Excluir rodada" onClick={() => deleteRound(round)}>Excluir</button></div>
               </article>
             ))}

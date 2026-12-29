@@ -111,6 +111,7 @@ function App() {
   const [selectedCards, setSelectedCards] = useState([])
   const [cardBusy, setCardBusy] = useState(false)
   const [showCards, setShowCards] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [previewCards, setPreviewCards] = useState(false)
   const visibleCardState = previewCards ? DEMO_CARD_STATE : cardState
 
@@ -433,16 +434,27 @@ function App() {
         )}
       </section>
 
-      <details className="quick-menu">
-        <summary>Menu da partida</summary>
-        <div className="quick-menu-items">
-          <button className={!showCards ? 'active' : ''} onClick={() => { setShowCards(false); setPreviewCards(false) }}>Placar</button>
-          <button className={showCards ? 'active' : ''} onClick={() => setShowCards(true)}>Mesa de cartas</button>
-          <button className={showHistory ? 'active' : ''} onClick={() => setShowHistory((v) => !v)}>{showHistory ? 'Fechar histórico' : 'Histórico'}</button>
-          <button onClick={shareInvite}>Compartilhar convite</button>
-          {previewCards && <button onClick={() => { setPreviewCards(false); setSelectedCards([]) }}>Sair da demonstração</button>}
+      <button className="menu-trigger" type="button" aria-expanded={menuOpen} aria-label="Abrir menu da partida" onClick={() => setMenuOpen(true)}>
+        <span aria-hidden="true">☰</span><span>Menu</span>
+      </button>
+      {menuOpen && (
+        <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)}>
+          <aside className="game-sidebar" role="dialog" aria-modal="true" aria-label="Menu da partida" onClick={(event) => event.stopPropagation()}>
+            <div className="sidebar-heading">
+              <div><span className="eyebrow">CANASTRA</span><h2>Menu da partida</h2></div>
+              <button type="button" className="sidebar-close" aria-label="Fechar menu" onClick={() => setMenuOpen(false)}>×</button>
+            </div>
+            <div className="sidebar-nav">
+              <button className={!showCards ? 'active' : ''} onClick={() => { setShowCards(false); setPreviewCards(false); setMenuOpen(false) }}><span>Placar</span><small>Registrar e acompanhar pontos</small></button>
+              <button className={showCards ? 'active' : ''} onClick={() => { setShowCards(true); setMenuOpen(false) }}><span>Mesa de cartas</span><small>Continuar a partida de canastra</small></button>
+              <button className={showHistory ? 'active' : ''} onClick={() => { setShowHistory((v) => !v); setMenuOpen(false) }}><span>{showHistory ? 'Fechar histórico' : 'Histórico'}</span><small>Consultar rodadas anteriores</small></button>
+              <button onClick={() => { setMenuOpen(false); shareInvite() }}><span>Compartilhar convite</span><small>Enviar o link para outro jogador</small></button>
+              {previewCards && <button onClick={() => { setPreviewCards(false); setSelectedCards([]); setMenuOpen(false) }}><span>Sair da demonstração</span><small>Voltar à partida real</small></button>}
+            </div>
+            <div className="sidebar-footer"><button type="button" onClick={leaveGame}>Sair desta partida</button></div>
+          </aside>
         </div>
-      </details>
+      )}
 
       {showCards ? (
         <section className={'cards-table' + (previewCards ? ' demo-mode' : '')}>

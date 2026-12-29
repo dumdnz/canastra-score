@@ -301,7 +301,7 @@ begin
  perform realtime.send(jsonb_build_object('changed_at',now()),'game_updated','canastra:'||p_game_id::text,false);
  return public.canastra_get_card_state(p_game_id,p_player_token);
 end
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.canastra_add_to_meld(p_game_id uuid, p_player_token text, p_meld_id text, p_card_ids jsonb)
  RETURNS jsonb
@@ -367,7 +367,7 @@ begin
   perform realtime.send(jsonb_build_object('changed_at',now()),'game_updated','canastra:'||p_game_id::text,false);
   return public.canastra_get_card_state(p_game_id,p_player_token);
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.canastra_end_empty_stock(p_game_id uuid, p_player_token text)
  RETURNS jsonb
@@ -434,5 +434,4 @@ begin
   perform realtime.send(jsonb_build_object('changed_at',now()),'game_updated','canastra:'||p_game_id::text,false);
   return public.canastra_get_card_state(p_game_id,p_player_token);
 end;
-$function$
-
+$function$;

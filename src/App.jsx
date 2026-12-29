@@ -223,6 +223,19 @@ function App() {
     if (session && screen === 'game') refreshCardState(session).catch(() => {})
   }, [session, screen, refreshCardState])
 
+  async function startNextCardRound() {
+    setCardBusy(true); setError('')
+    try {
+      const { data, error: rpcError } = await requireSupabase().rpc('canastra_start_next_card_round', {
+        p_game_id: session.gameId, p_player_token: session.token,
+      })
+      if (rpcError) throw rpcError
+      setCardState(data); setSelectedCards([])
+      await refreshGame()
+    } catch (err) { setError(err.message || 'Não foi possível iniciar a próxima rodada.') }
+    finally { setCardBusy(false) }
+  }
+
   async function startCards() {
     setCardBusy(true); setError('')
     try {
@@ -407,10 +420,16 @@ function App() {
         )}
       </section>
 
-      <div className="mode-switch">
-          <button className={!showCards ? 'active' : ''} onClick={() => setShowCards(false)}>Placar</button>
-          <button className={showCards ? 'active' : ''} onClick={() => setShowCards(true)}>Jogo de cartas</button>
-      </div>
+      <details className="quick-menu">
+        <summary>Menu da partida</summary>
+        <div className="quick-menu-items">
+          <button className={!showCards ? 'active' : ''} onClick={() => { setShowCards(false); setPreviewCards(false) }}>Placar</button>
+          <button className={showCards ? 'active' : ''} onClick={() => setShowCards(true)}>Mesa de cartas</button>
+          <button className={showHistory ? 'active' : ''} onClick={() => setShowHistory((v) => !v)}>{showHistory ? 'Fechar histórico' : 'Histórico'}</button>
+          <button onClick={shareInvite}>Compartilhar convite</button>
+          {previewCards && <button onClick={() => { setPreviewCards(false); setSelectedCards([]) }}>Sair da demonstração</button>}
+        </div>
+      </details>
 
       {showCards ? (
         <section className={'cards-table' + (previewCards ? ' demo-mode' : '')}>
@@ -500,8 +519,7 @@ function App() {
         <p className="hint">{pendingRound && myRoundSubmitted ? 'Sua pontuação já foi registrada. Aguardando o outro jogador.' : 'Você registra apenas sua pontuação. O total é calculado automaticamente.'}</p>
       </section> : <div className="waiting-status">Aguardando o segundo jogador entrar na partida.</div>}
 
-      {!showCards && <button className="history-toggle" onClick={() => setShowHistory((v) => !v)}>{showHistory ? "Ocultar rodadas" : `Ver rodadas (${game.rounds.length})`}</button>}
-      {showHistory && !showCards && <section className="history">
+      {showHistory && <section className="history">
         <div className="section-heading"><div><p className="eyebrow">ACOMPANHAMENTO</p><h2>Rodadas</h2></div><span className="round-count">{game.rounds.length}</span></div>
         {game.rounds.length === 0 ? (
           <div className="empty">As pontuações lançadas aparecerão aqui.</div>

@@ -26,3 +26,7 @@ O projeto Vercel `canastra-score` está conectado ao repositório GitHub `dumdnz
 ## Backend
 
 O backend usa funções RPC e tabelas isoladas no schema privado `canastra_private` do Supabase. Cada jogador mantém um token de acesso local no navegador; o código de convite é usado apenas para ocupar a segunda vaga da partida.
+
+As migrações SQL aplicadas estão versionadas em `supabase/migrations/`. O acesso direto às tabelas é bloqueado; as funções RPC validam o token do jogador antes de consultar ou alterar a partida. As alterações são transmitidas por Supabase Realtime.
+
+O banco foi validado com testes de criação, entrada do segundo jogador, inclusão, edição, exclusão e leitura de rodadas, além de um teste de bloqueio para token inválido.

@@ -71,3 +71,15 @@ h2{font:600 21px 'Space Grotesk',sans-serif;letter-spacing:-.5px;margin:0}
 .loader{width:22px;height:22px;border:2px solid #eee;border-top-color:#111;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(min-width:600px){.shell{padding-top:32px}.intro{margin-top:70px}}
+
+.class-player{padding:14px 0;border-top:1px solid #eee;display:flex;flex-direction:column;gap:12px}
+.class-player-heading{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center}
+.class-player-heading strong{font-size:13px}
+.class-player-heading span{font-size:10px;color:#888;text-align:right}
+.class-player-heading b{grid-column:1/-1;font:600 25px 'Space Grotesk',sans-serif}
+.class-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.class-grid label,.class-player>label:not(.check-line){display:flex;flex-direction:column;gap:6px;font-size:10px;color:#555}
+.class-grid input,.class-player select{height:42px;font-size:14px}
+.class-player select{width:100%;border:1px solid #dedede;border-radius:10px;padding:0 10px;background:#fff;color:#111}
+.check-line{display:flex;align-items:center;gap:9px;font-size:11px}
+.check-line input{width:18px;height:18px;margin:0;accent-color:#111}

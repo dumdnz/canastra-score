@@ -358,7 +358,7 @@ CREATE OR REPLACE FUNCTION public.canastra_start_card_game(p_game_id uuid, p_pla
  SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-declare v_game canastra_private.games%rowtype; v_hash text; v_player smallint; v_cards jsonb; v_stock jsonb; v_h1 jsonb; v_h2 jsonb; v_d1 jsonb; v_d2 jsonb;
+declare v_game canastra_private.games%rowtype; v_hash text; v_player smallint; v_cards jsonb; v_stock jsonb; v_h1 jsonb; v_h2 jsonb; v_d1 jsonb; v_d2 jsonb; v_next_turn smallint;
 begin
  v_hash:=encode(extensions.digest(convert_to(coalesce(p_player_token,''),'UTF8'),'sha256'),'hex');
  select * into v_game from canastra_private.games where id=p_game_id and (player_one_token_hash=v_hash or player_two_token_hash=v_hash);
@@ -368,6 +368,8 @@ begin
  if exists(select 1 from canastra_private.card_state where game_id=p_game_id) then
    return public.canastra_get_card_state(p_game_id,p_player_token);
  end if;
+ select case when coalesce(max(round_number),0)%2=0 then 1 else 2 end into v_next_turn
+ from canastra_private.rounds where game_id=p_game_id;
  select jsonb_agg(jsonb_build_object('id',x.id,'rank',x.rank,'suit',x.suit,'wild',x.wild) order by x.seq)
  into v_cards
  from (
@@ -387,7 +389,7 @@ begin
  into v_h1,v_h2,v_d1,v_d2,v_stock
  from jsonb_array_elements(v_cards) with ordinality as t(value,ord);
  insert into canastra_private.card_state(game_id,status,turn_player,phase,stock,hands,dead_piles)
- values(p_game_id,'playing',1,'draw',coalesce(v_stock,'[]'),jsonb_build_object('1',v_h1,'2',v_h2),jsonb_build_object('1',v_d1,'2',v_d2));
+ values(p_game_id,'playing',v_next_turn,'draw',coalesce(v_stock,'[]'),jsonb_build_object('1',v_h1,'2',v_h2),jsonb_build_object('1',v_d1,'2',v_d2));
  perform realtime.send(jsonb_build_object('changed_at',now()),'game_updated','canastra:'||p_game_id::text,false);
  return public.canastra_get_card_state(p_game_id,p_player_token);
 end $function$;

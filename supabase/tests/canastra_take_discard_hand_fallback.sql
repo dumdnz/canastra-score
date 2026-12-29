@@ -33,4 +33,56 @@ begin
   if public.canastra_can_take_discard(h,d,'[]'::jsonb) then raise exception 'Wild top should remain unavailable'; end if;
 end;
 $$;
+
+-- Exercise the state trigger independently of a live game row.
+create temp table discard_meld_trigger_fixture (
+  required_meld_card_id text,
+  phase text,
+  turn_player smallint,
+  discard_pile jsonb,
+  melds jsonb,
+  hands jsonb
+);
+create trigger fixture_required_meld
+before update on discard_meld_trigger_fixture
+for each row execute function public.canastra_enforce_required_discard_meld();
+
+insert into discard_meld_trigger_fixture values (
+  null, 'draw', 1,
+  jsonb_build_array(jsonb_build_object('id','top-10h','rank','10','suit','hearts','wild',false)),
+  '{"1":[]}'::jsonb,
+  jsonb_build_object('1',jsonb_build_array(
+    jsonb_build_object('id','8h','rank','8','suit','hearts','wild',false),
+    jsonb_build_object('id','9h','rank','9','suit','hearts','wild',false),
+    jsonb_build_object('id','top-10h','rank','10','suit','hearts','wild',false)
+  ))
+);
+update discard_meld_trigger_fixture set discard_pile='[]'::jsonb, phase='discard';
+do $
+declare v_required text;
+begin
+  select required_meld_card_id into v_required from discard_meld_trigger_fixture;
+  if v_required <> 'top-10h' then raise exception 'Taking the pile must mark its top card as mandatory'; end if;
+
+  begin
+    update discard_meld_trigger_fixture set discard_pile=jsonb_build_array(jsonb_build_object('id','other','rank','4','suit','clubs','wild',false));
+    raise exception 'Discard should have been blocked while mandatory meld is pending';
+  exception when others then
+    if sqlerrm not like 'Você precisa baixar uma sequência válida%' then raise; end if;
+  end;
+
+  update discard_meld_trigger_fixture
+  set hands=jsonb_build_object('1',jsonb_build_array(
+        jsonb_build_object('id','8h','rank','8','suit','hearts','wild',false),
+        jsonb_build_object('id','9h','rank','9','suit','hearts','wild',false))),
+      melds=jsonb_build_object('1',jsonb_build_array(jsonb_build_object('id','new-meld','cards',jsonb_build_array(
+        jsonb_build_object('id','8h','rank','8','suit','hearts','wild',false),
+        jsonb_build_object('id','9h','rank','9','suit','hearts','wild',false),
+        jsonb_build_object('id','top-10h','rank','10','suit','hearts','wild',false)
+      ))));
+  select required_meld_card_id into v_required from discard_meld_trigger_fixture;
+  if v_required is not null then raise exception 'Mandatory state should clear after the top card is melded'; end if;
+end;
+$;
+
 rollback;

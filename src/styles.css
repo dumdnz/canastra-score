@@ -181,3 +181,14 @@ h2{font:600 21px 'Space Grotesk',sans-serif;letter-spacing:-.5px;margin:0}
 .cards-status .demo-label{grid-column:1/-1}
 .history{border:1px solid #e8e8e8;border-radius:12px;padding:12px}
 @media(max-width:380px){.quick-menu-items button{font-size:10px}.cards-status{padding:9px;gap:5px}}
+
+.meld-fold{border:1px solid #e8e8e8;border-radius:10px;padding:9px}
+.meld-fold summary{font-size:11px;font-weight:700;cursor:pointer;list-style:none}
+.meld-fold summary::-webkit-details-marker{display:none}
+.meld-fold summary:after{content:'＋';float:right;color:#777}
+.meld-fold[open] summary:after{content:'−'}
+.meld-fold .meld-area{margin-top:10px}
+.hand-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.hand-card .playing-card{font-size:12px}
+.hand-card .playing-card i{font-size:13px}
+@media(max-width:380px){.hand-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.hand-card .playing-card{font-size:11px}.hand-card .playing-card i{font-size:12px}}

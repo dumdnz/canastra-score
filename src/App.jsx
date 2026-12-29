@@ -462,6 +462,7 @@ function App() {
         <button className="text-button" onClick={leaveGame}>Sair</button>
       </header>
 
+      {!showCards && (
       <section className="scoreboard">
         <div className="score-meta"><span>PARTIDA ATÉ 3.000</span><span>RODADA {pendingRound ? pendingRound.round_number : game.rounds.length + 1}</span></div>
         <div className="players">
@@ -490,6 +491,7 @@ function App() {
           </div>
         )}
       </section>
+      )}
 
       {menuOpen && (
         <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)}>
@@ -538,17 +540,24 @@ function App() {
                   <button className="secondary empty-stock-end" disabled={cardBusy || visibleCardState.turn_player !== visibleCardState.my_player} onClick={endEmptyStock}>Encerrar rodada</button>
                 )}
               </div>
-              <details className="meld-fold"><summary>Jogos baixados · {visibleCardState.my_melds?.length || 0} seus / {visibleCardState.opponent_melds?.length || 0} do adversário</summary><div className="meld-area">
+              <section className="my-melds-strip" aria-label="Seus jogos baixados">
                 <div className="meld-head"><strong>Seus jogos baixados</strong><span>{visibleCardState.my_melds?.length || 0}</span></div>
-                {visibleCardState.my_melds?.map((meld) => <div className="meld-block" key={meld.id}><div className="meld-row">{sortMeldCards(meld.cards).map((card) => <PlayingCard key={card.id} card={card} small />)}</div><button className="meld-add" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length===0} onClick={() => !previewCards && addToMeld(meld.id)}>Acrescentar selecionadas</button></div>)}
-                <div className="meld-head opponent-meld"><strong>Jogos do adversário</strong><span>{visibleCardState.opponent_melds?.length || 0}</span></div>
-                {visibleCardState.opponent_melds?.map((meld) => <div className="meld-row" key={meld.id}>{sortMeldCards(meld.cards).map((card) => <PlayingCard key={card.id} card={card} small />)}</div>)}
-              </div></details>
+                {visibleCardState.my_melds?.length ? (
+                  <div className="my-melds-list">
+                    {visibleCardState.my_melds.map((meld) => (
+                      <div className="my-meld-mini" key={meld.id}>
+                        <div className="meld-row">{sortMeldCards(meld.cards).map((card) => <PlayingCard key={card.id} card={card} small />)}</div>
+                        <button className="meld-add" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length===0} onClick={() => !previewCards && addToMeld(meld.id)}>Adicionar</button>
+                      </div>
+                    ))}
+                  </div>
+                ) : <p className="empty-my-melds">Nenhum jogo baixado ainda.</p>}
+              </section>
               <div className="hand-area">
                 <div className="meld-head hand-heading"><strong>Sua mão</strong><span>{selectedCards.length ? `${selectedCards.length} selecionadas · ` : ''}${visibleCardState.my_hand?.length || 0} cartas</span></div>
                 <div className="hand-fan" aria-label="Sua mão de cartas">{orderedHand.map((card, index) => { const center = (orderedHand.length - 1) / 2; const step = Math.min(22, Math.max(11, (window.innerWidth - 76) / Math.max(1, orderedHand.length - 1))); const offset = (index - center) * step; const rotation = (index - center) * Math.min(3.2, 34 / Math.max(1, orderedHand.length - 1)); return <button key={card.id} data-hand-card={card.id} type="button" aria-pressed={selectedCards.includes(card.id)} aria-label={`${card.rank} de ${card.suit}${selectedCards.includes(card.id) ? ', selecionada' : ''}`} className={selectedCards.includes(card.id) ? 'hand-card selected' : 'hand-card'} style={{ left: `calc(50% + ${offset}px)`, zIndex: selectedCards.includes(card.id) ? 100 : index + 1, transform: `translateX(-50%) rotate(${rotation}deg) translateY(${Math.abs(index - center) * 1.2}px)` }} onPointerDown={(event) => beginHandDrag(event, card.id)} onPointerUp={finishHandDrag} onPointerCancel={() => { dragCardRef.current = null }} onClick={() => { if (suppressHandClickRef.current) return; if (!previewCards) setSelectedCards((old) => old.includes(card.id) ? old.filter((id) => id !== card.id) : [...old, card.id]) }}><PlayingCard card={card} /></button> })}</div>
                 <div className="card-actions">
-                  <button className="secondary" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length < 3} onClick={() => !previewCards && cardAction('lay_meld', selectedCards)}>Baixar jogo ({selectedCards.length})</button>
+                  <button className="secondary" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length < 3} onClick={() => { if (selectedCards.length < 3) { setError('Selecione no mínimo três cartas para baixar.'); return } if (!previewCards) cardAction('lay_meld', selectedCards) }}>Baixar jogo ({selectedCards.length})</button>
                   <button className="primary" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length !== 1} onClick={() => !previewCards && cardAction('discard', selectedCards)}>Descartar</button>
                 </div>
                 <p className="hint">{visibleCardState.turn_player !== visibleCardState.my_player ? 'Aguarde a jogada do adversário.' : visibleCardState.phase === 'draw' ? 'Compre do monte ou recolha o lixo inteiro.' : 'Selecione pelo menos três cartas em sequência do mesmo naipe para baixar, ou uma carta para descartar.'}</p>

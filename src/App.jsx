@@ -260,6 +260,19 @@ function App() {
     finally { setCardBusy(false) }
   }
 
+  async function endEmptyStock() {
+    setCardBusy(true); setError('')
+    try {
+      const { data, error: rpcError } = await requireSupabase().rpc('canastra_end_empty_stock', {
+        p_game_id: session.gameId, p_player_token: session.token,
+      })
+      if (rpcError) throw rpcError
+      setCardState(data); setSelectedCards([])
+      await refreshGame()
+    } catch (err) { setError(err.message || 'Não foi possível encerrar a rodada.') }
+    finally { setCardBusy(false) }
+  }
+
   async function addToMeld(meldId) {
     setCardBusy(true); setError('')
     try {
@@ -444,10 +457,12 @@ function App() {
             </div>
           ) : (
             <>
-              {visibleCardState.round_result?.winner && (
+              {visibleCardState.round_result && (
                 <div className="round-result">
                   <strong>Rodada encerrada</strong>
-                  <span>Vencedor: {visibleCardState.round_result.winner}</span>
+                  {visibleCardState.round_result.winner
+                    ? <span>Vencedor: {visibleCardState.round_result.winner}</span>
+                    : <span>Motivo: monte esgotado</span>}
                   <span>{visibleCardState.round_result.player_one_total} × {visibleCardState.round_result.player_two_total} pontos</span>
                   {!previewCards && <button className="primary next-round-button" disabled={cardBusy} onClick={startNextCardRound}>{cardBusy ? 'Preparando...' : 'Iniciar próxima rodada'}</button>}
                 </div>
@@ -459,9 +474,12 @@ function App() {
                 <div><span>MORTO</span><strong>{visibleCardState.my_dead_taken ? 'Pegou' : `${visibleCardState.my_dead_count || 11} cartas`}</strong></div>
               </div>
               <div className="table-zones">
-                <button className="pile" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'draw'} onClick={() => !previewCards && cardAction('draw_stock')}><span className="card-back">C</span><small>COMPRAR · {visibleCardState.stock_count}</small></button>
+                <button className="pile" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'draw' || visibleCardState.stock_count===0} onClick={() => !previewCards && cardAction('draw_stock')}><span className="card-back">C</span><small>COMPRAR · {visibleCardState.stock_count}</small></button>
                 <div className="pile">{visibleCardState.discard_pile?.length ? <PlayingCard card={visibleCardState.discard_pile[visibleCardState.discard_pile.length - 1]} /> : <div className="empty-pile">Lixo vazio</div>}<small>LIXO · {visibleCardState.discard_pile?.length || 0}</small></div>
                 <button className="secondary take-discard" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'draw'} onClick={() => !previewCards && cardAction('take_discard')}>Recolher lixo inteiro</button>
+                {!previewCards && visibleCardState.stock_count===0 && visibleCardState.phase==='draw' && (
+                  <button className="secondary empty-stock-end" disabled={cardBusy || visibleCardState.turn_player !== visibleCardState.my_player} onClick={endEmptyStock}>Encerrar rodada</button>
+                )}
               </div>
               <details className="meld-fold"><summary>Jogos baixados · {visibleCardState.my_melds?.length || 0} seus / {visibleCardState.opponent_melds?.length || 0} do adversário</summary><div className="meld-area">
                 <div className="meld-head"><strong>Seus jogos baixados</strong><span>{visibleCardState.my_melds?.length || 0}</span></div>

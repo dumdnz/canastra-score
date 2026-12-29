@@ -78,6 +78,7 @@ function App() {
   const [playerName, setPlayerName] = useState('')
   const [inviteCode, setInviteCode] = useState(new URLSearchParams(location.search).get('code') || '')
   const [detailsOne, setDetailsOne] = useState(emptyDetails)
+  const [detailsTwo, setDetailsTwo] = useState(emptyDetails)
   const [showHistory, setShowHistory] = useState(false)
   const [note, setNote] = useState('')
   const [editingRound, setEditingRound] = useState(null)
@@ -91,6 +92,7 @@ function App() {
   const setMyDetails = game?.is_player_one ? setDetailsOne : setDetailsTwo
   const myName = game?.is_player_one ? game.player_one_name : game?.player_two_name
   const pendingRound = game?.rounds?.find((round) => !round.player_one_submitted || !round.player_two_submitted)
+  const myRoundSubmitted = pendingRound ? (game.is_player_one ? pendingRound.player_one_submitted : pendingRound.player_two_submitted) : false
 
   const refreshGame = useCallback(async (activeSession = session) => {
     if (!activeSession || !supabase) return
@@ -362,9 +364,9 @@ function App() {
           </div>
           )}
           <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={100} placeholder="Observação (opcional)" />
-          <button className="primary" type="submit" disabled={busy || !game.player_two_name}>{busy ? 'Salvando...' : editingRound ? 'Salvar correção' : 'Adicionar rodada'}</button>
+          <button className="primary" type="submit" disabled={busy || !game.player_two_name || (!!pendingRound && myRoundSubmitted && !editingRound)}>{busy ? 'Salvando...' : editingRound ? 'Salvar minha correção' : pendingRound && myRoundSubmitted ? 'Aguardando o outro jogador' : 'Confirmar minha pontuação'}</button>
         </form>
-        <p className="hint">Informe a quantidade de canastras; cartas e penalidades aceitam valores positivos ou negativos. O total é calculado automaticamente.</p>
+        <p className="hint">{pendingRound && myRoundSubmitted ? 'Sua pontuação já foi registrada. Aguardando o outro jogador.' : 'Você registra apenas sua pontuação. O total é calculado automaticamente.'}</p>
       </section>
 
       <button className="history-toggle" onClick={() => setShowHistory((v) => !v)}>{showHistory ? "Ocultar rodadas" : `Ver rodadas (${game.rounds.length})`}</button>

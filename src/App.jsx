@@ -257,6 +257,7 @@ function App() {
       })
       if (rpcError) throw rpcError
       setCardState(data); setSelectedCards([])
+      if (data?.status === 'finished' || data?.phase === 'finished' || data?.round_result) await refreshGame()
     } catch (err) { setError(err.message || 'Não foi possível executar a jogada.') }
     finally { setCardBusy(false) }
   }
@@ -473,10 +474,11 @@ function App() {
                 <div className="round-result">
                   <strong>Rodada encerrada</strong>
                   {visibleCardState.round_result.winner
-                    ? <span>Vencedor: {visibleCardState.round_result.winner}</span>
+                    ? <span>Vencedor da rodada: {visibleCardState.round_result.winner}</span>
                     : <span>Motivo: monte esgotado</span>}
                   <span>{visibleCardState.round_result.player_one_total} × {visibleCardState.round_result.player_two_total} pontos</span>
-                  {!previewCards && <button className="primary next-round-button" disabled={cardBusy} onClick={startNextCardRound}>{cardBusy ? 'Preparando...' : 'Iniciar próxima rodada'}</button>}
+                  {!previewCards && winner && <strong className="match-winner">Partida encerrada · {winner} venceu</strong>}
+                  {!previewCards && !winner && <button className="primary next-round-button" disabled={cardBusy} onClick={startNextCardRound}>{cardBusy ? 'Preparando...' : 'Iniciar próxima rodada'}</button>}
                 </div>
               )}
               <div className="cards-status">{previewCards && <span className="demo-label">DEMONSTRAÇÃO · JOGADAS DESATIVADAS</span>}

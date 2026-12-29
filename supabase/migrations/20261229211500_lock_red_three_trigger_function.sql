@@ -1,0 +1,1 @@
+revoke execute on function public.canastra_normalize_red_threes() from public, anon, authenticated;

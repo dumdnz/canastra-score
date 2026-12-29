@@ -30,6 +30,26 @@ function displayRoundNote(value) {
   return data ? data.note : value
 }
 
+function sortMeldCards(cards = []) {
+  const rankValue = (rank) => ({ A: 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, J: 11, Q: 12, K: 13 })[rank] ?? 99
+  const natural = cards.filter((card) => card.rank !== 'JOKER').slice().sort((a, b) => rankValue(a.rank) - rankValue(b.rank))
+  const wild = cards.filter((card) => card.rank === 'JOKER')
+  if (natural.some((card) => card.rank === 'K') && natural.some((card) => card.rank === 'A') && !natural.some((card) => card.rank === '2')) {
+    const ace = natural.findIndex((card) => card.rank === 'A')
+    natural.push(natural.splice(ace, 1)[0])
+  }
+  if (!wild.length) return natural
+  const result = []
+  for (let i = 0; i < natural.length; i += 1) {
+    result.push(natural[i])
+    if (i < natural.length - 1) {
+      const gap = rankValue(natural[i + 1].rank) - rankValue(natural[i].rank) - 1
+      for (let j = 0; j < gap && wild.length; j += 1) result.push(wild.shift())
+    }
+  }
+  return [...result, ...wild]
+}
+
 function randomToken(bytes = 32) {
   const data = new Uint8Array(bytes)
   crypto.getRandomValues(data)
@@ -482,6 +502,7 @@ function App() {
               <button className={!showCards ? 'active' : ''} onClick={() => { setShowCards(false); setPreviewCards(false); setMenuOpen(false) }}><span>Placar</span><small>Registrar e acompanhar pontos</small></button>
               <button className={showCards ? 'active' : ''} onClick={() => { setShowCards(true); setMenuOpen(false) }}><span>Mesa de cartas</span><small>Continuar a partida de canastra</small></button>
               <button className={showHistory ? 'active' : ''} onClick={() => { setShowHistory((v) => !v); setMenuOpen(false) }}><span>{showHistory ? 'Fechar histórico' : 'Histórico'}</span><small>Consultar rodadas anteriores</small></button>
+              {!previewCards && visibleCardState?.round_result && !winner && <button disabled={cardBusy} onClick={() => { setMenuOpen(false); startNextCardRound() }}><span>Nova rodada</span><small>Distribuir as próximas cartas</small></button>}
               <button onClick={() => { setMenuOpen(false); shareInvite() }}><span>Compartilhar convite</span><small>Enviar o link para outro jogador</small></button>
               {previewCards && <button onClick={() => { setPreviewCards(false); setSelectedCards([]); setMenuOpen(false) }}><span>Sair da demonstração</span><small>Voltar à partida real</small></button>}
             </div>
@@ -503,17 +524,6 @@ function App() {
             </div>
           ) : (
             <>
-              {visibleCardState.round_result && (
-                <div className="round-result">
-                  <strong>Rodada encerrada</strong>
-                  {visibleCardState.round_result.winner
-                    ? <span>Vencedor da rodada: {visibleCardState.round_result.winner}</span>
-                    : <span>Motivo: monte esgotado</span>}
-                  <span>{visibleCardState.round_result.player_one_total} × {visibleCardState.round_result.player_two_total} pontos</span>
-                  {!previewCards && winner && <strong className="match-winner">Partida encerrada · {winner} venceu</strong>}
-                  {!previewCards && !winner && <button className="primary next-round-button" disabled={cardBusy} onClick={startNextCardRound}>{cardBusy ? 'Preparando...' : 'Iniciar próxima rodada'}</button>}
-                </div>
-              )}
               <div className="cards-status">{previewCards && <span className="demo-label">DEMONSTRAÇÃO · JOGADAS DESATIVADAS</span>}
                 <div><span>VEZ DE</span><strong>{visibleCardState.turn_player === visibleCardState.my_player ? 'Você' : (visibleCardState.my_player === 1 ? game.player_two_name : game.player_one_name)}</strong></div>
                 <div><span>MONTE</span><strong>{visibleCardState.stock_count}</strong></div>
@@ -530,9 +540,9 @@ function App() {
               </div>
               <details className="meld-fold"><summary>Jogos baixados · {visibleCardState.my_melds?.length || 0} seus / {visibleCardState.opponent_melds?.length || 0} do adversário</summary><div className="meld-area">
                 <div className="meld-head"><strong>Seus jogos baixados</strong><span>{visibleCardState.my_melds?.length || 0}</span></div>
-                {visibleCardState.my_melds?.map((meld) => <div className="meld-block" key={meld.id}><div className="meld-row">{meld.cards.map((card) => <PlayingCard key={card.id} card={card} small />)}</div><button className="meld-add" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length===0} onClick={() => !previewCards && addToMeld(meld.id)}>Acrescentar selecionadas</button></div>)}
+                {visibleCardState.my_melds?.map((meld) => <div className="meld-block" key={meld.id}><div className="meld-row">{sortMeldCards(meld.cards).map((card) => <PlayingCard key={card.id} card={card} small />)}</div><button className="meld-add" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length===0} onClick={() => !previewCards && addToMeld(meld.id)}>Acrescentar selecionadas</button></div>)}
                 <div className="meld-head opponent-meld"><strong>Jogos do adversário</strong><span>{visibleCardState.opponent_melds?.length || 0}</span></div>
-                {visibleCardState.opponent_melds?.map((meld) => <div className="meld-row" key={meld.id}>{meld.cards.map((card) => <PlayingCard key={card.id} card={card} small />)}</div>)}
+                {visibleCardState.opponent_melds?.map((meld) => <div className="meld-row" key={meld.id}>{sortMeldCards(meld.cards).map((card) => <PlayingCard key={card.id} card={card} small />)}</div>)}
               </div></details>
               <div className="hand-area">
                 <div className="meld-head hand-heading"><strong>Sua mão</strong><span>{selectedCards.length ? `${selectedCards.length} selecionadas · ` : ''}${visibleCardState.my_hand?.length || 0} cartas</span></div>

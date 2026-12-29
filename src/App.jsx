@@ -449,6 +449,7 @@ function App() {
                   <strong>Rodada encerrada</strong>
                   <span>Vencedor: {visibleCardState.round_result.winner}</span>
                   <span>{visibleCardState.round_result.player_one_total} × {visibleCardState.round_result.player_two_total} pontos</span>
+                  {!previewCards && <button className="primary next-round-button" disabled={cardBusy} onClick={startNextCardRound}>{cardBusy ? 'Preparando...' : 'Iniciar próxima rodada'}</button>}
                 </div>
               )}
               <div className="cards-status">{previewCards && <span className="demo-label">DEMONSTRAÇÃO · JOGADAS DESATIVADAS</span>}

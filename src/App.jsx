@@ -401,7 +401,10 @@ function App() {
   return (
     <main className={"shell game-shell" + (showCards ? " cards-screen" : "")}>
       <header className="game-header">
-        <div className="brand"><span className="brand-mark">C</span><span>CANASTRA</span></div>
+        <div className="brand">
+          <button className="menu-trigger menu-trigger-icon" type="button" aria-expanded={menuOpen} aria-label="Abrir menu da partida" onClick={() => setMenuOpen(true)}><span aria-hidden="true">☰</span></button>
+          <span>CANASTRA</span>
+        </div>
         <button className="text-button" onClick={leaveGame}>Sair</button>
       </header>
 
@@ -434,9 +437,6 @@ function App() {
         )}
       </section>
 
-      <button className="menu-trigger" type="button" aria-expanded={menuOpen} aria-label="Abrir menu da partida" onClick={() => setMenuOpen(true)}>
-        <span aria-hidden="true">☰</span><span>Menu</span>
-      </button>
       {menuOpen && (
         <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)}>
           <aside className="game-sidebar" role="dialog" aria-modal="true" aria-label="Menu da partida" onClick={(event) => event.stopPropagation()}>

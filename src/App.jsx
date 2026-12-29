@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { requireSupabase, supabase } from './lib/supabase'
 
 const STORAGE_KEY = 'canastra-score-session'
@@ -109,11 +109,44 @@ function App() {
   const [copied, setCopied] = useState(false)
   const [cardState, setCardState] = useState(null)
   const [selectedCards, setSelectedCards] = useState([])
+  const [handOrder, setHandOrder] = useState([])
+  const dragCardRef = useRef(null)
+  const suppressHandClickRef = useRef(false)
   const [cardBusy, setCardBusy] = useState(false)
   const [showCards, setShowCards] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [previewCards, setPreviewCards] = useState(false)
   const visibleCardState = previewCards ? DEMO_CARD_STATE : cardState
+  const orderedHand = useMemo(() => {
+    const hand = visibleCardState?.my_hand || []
+    const byId = new Map(hand.map((card) => [card.id, card]))
+    const ordered = handOrder.map((id) => byId.get(id)).filter(Boolean)
+    const used = new Set(ordered.map((card) => card.id))
+    return [...ordered, ...hand.filter((card) => !used.has(card.id))]
+  }, [visibleCardState, handOrder])
+  function beginHandDrag(event, cardId) {
+    if (event.button !== undefined && event.button !== 0) return
+    dragCardRef.current = { cardId, x: event.clientX, y: event.clientY }
+  }
+  function finishHandDrag(event) {
+    const drag = dragCardRef.current
+    dragCardRef.current = null
+    if (!drag || Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 10) return
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-hand-card]')
+    const targetId = target?.getAttribute('data-hand-card')
+    if (!targetId || targetId === drag.cardId) return
+    setHandOrder(() => {
+      const ids = orderedHand.map((card) => card.id)
+      const from = ids.indexOf(drag.cardId)
+      const to = ids.indexOf(targetId)
+      if (from < 0 || to < 0) return ids
+      const moved = ids.splice(from, 1)[0]
+      ids.splice(to, 0, moved)
+      return ids
+    })
+    suppressHandClickRef.current = true
+    window.setTimeout(() => { suppressHandClickRef.current = false }, 250)
+  }
 
   const totals = useMemo(() => totalsFor(game?.rounds), [game])
   const winner = game ? getWinner(game) : null
@@ -503,7 +536,7 @@ function App() {
               </div></details>
               <div className="hand-area">
                 <div className="meld-head hand-heading"><strong>Sua mão</strong><span>{selectedCards.length ? `${selectedCards.length} selecionadas · ` : ''}${visibleCardState.my_hand?.length || 0} cartas</span></div>
-                <div className="hand-grid">{visibleCardState.my_hand?.map((card) => <button key={card.id} type="button" aria-pressed={selectedCards.includes(card.id)} aria-label={`${card.rank} de ${card.suit}${selectedCards.includes(card.id) ? ', selecionada' : ''}`} className={selectedCards.includes(card.id) ? 'hand-card selected' : 'hand-card'} onClick={() => !previewCards && setSelectedCards((old) => old.includes(card.id) ? old.filter((id) => id !== card.id) : [...old, card.id])}><PlayingCard card={card} /></button>)}</div>
+                <div className="hand-fan" aria-label="Sua mão de cartas">{orderedHand.map((card, index) => { const center = (orderedHand.length - 1) / 2; const step = Math.min(22, Math.max(11, (window.innerWidth - 76) / Math.max(1, orderedHand.length - 1))); const offset = (index - center) * step; const rotation = (index - center) * Math.min(3.2, 34 / Math.max(1, orderedHand.length - 1)); return <button key={card.id} data-hand-card={card.id} type="button" aria-pressed={selectedCards.includes(card.id)} aria-label={`${card.rank} de ${card.suit}${selectedCards.includes(card.id) ? ', selecionada' : ''}`} className={selectedCards.includes(card.id) ? 'hand-card selected' : 'hand-card'} style={{ left: `calc(50% + ${offset}px)`, zIndex: selectedCards.includes(card.id) ? 100 : index + 1, transform: `translateX(-50%) rotate(${rotation}deg) translateY(${Math.abs(index - center) * 1.2}px)` }} onPointerDown={(event) => beginHandDrag(event, card.id)} onPointerUp={finishHandDrag} onPointerCancel={() => { dragCardRef.current = null }} onClick={() => { if (suppressHandClickRef.current) return; if (!previewCards) setSelectedCards((old) => old.includes(card.id) ? old.filter((id) => id !== card.id) : [...old, card.id]) }}><PlayingCard card={card} /></button> })}</div>
                 <div className="card-actions">
                   <button className="secondary" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length < 3} onClick={() => !previewCards && cardAction('lay_meld', selectedCards)}>Baixar jogo ({selectedCards.length})</button>
                   <button className="primary" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length !== 1} onClick={() => !previewCards && cardAction('discard', selectedCards)}>Descartar</button>

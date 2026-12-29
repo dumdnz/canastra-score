@@ -71,6 +71,28 @@ function getWinner(game) {
   return null
 }
 
+const DEMO_CARD_STATE = {
+  started: true, turn_player: 1, my_player: 1, phase: 'discard',
+  stock_count: 72, opponent_hand_count: 11,
+  discard_pile: [{ id: 'demo-discard', rank: '7', suit: 'hearts' }],
+  my_hand: [
+    { id: 'd1', rank: 'A', suit: 'spades' }, { id: 'd2', rank: 'A', suit: 'hearts' },
+    { id: 'd3', rank: 'A', suit: 'clubs' }, { id: 'd4', rank: 'K', suit: 'diamonds' },
+    { id: 'd5', rank: 'Q', suit: 'spades' }, { id: 'd6', rank: 'J', suit: 'hearts' },
+    { id: 'd7', rank: '10', suit: 'clubs' }, { id: 'd8', rank: '9', suit: 'diamonds' },
+    { id: 'd9', rank: '8', suit: 'spades' }, { id: 'd10', rank: '2', suit: 'clubs' },
+    { id: 'd11', rank: 'JOKER', suit: 'joker' },
+  ],
+  my_melds: [{ id: 'demo-meld', cards: [
+    { id: 'm1', rank: '9', suit: 'hearts' }, { id: 'm2', rank: '9', suit: 'clubs' },
+    { id: 'm3', rank: '9', suit: 'spades' },
+  ] }],
+  opponent_melds: [{ id: 'demo-opponent-meld', cards: [
+    { id: 'o1', rank: 'K', suit: 'hearts' }, { id: 'o2', rank: 'K', suit: 'clubs' },
+    { id: 'o3', rank: 'K', suit: 'spades' },
+  ] }],
+}
+
 function App() {
   const [session, setSession] = useState(readSession)
   const [game, setGame] = useState(null)
@@ -89,6 +111,8 @@ function App() {
   const [selectedCards, setSelectedCards] = useState([])
   const [cardBusy, setCardBusy] = useState(false)
   const [showCards, setShowCards] = useState(false)
+  const [previewCards, setPreviewCards] = useState(false)
+  const visibleCardState = previewCards ? DEMO_CARD_STATE : cardState
 
   const totals = useMemo(() => totalsFor(game?.rounds), [game])
   const winner = game ? getWinner(game) : null
@@ -389,10 +413,10 @@ function App() {
       </div>
 
       {showCards ? (
-        <section className="cards-table">
-          {!game.player_two_name ? (
-            <div className="cards-start"><h2>Aguardando o segundo jogador</h2><p>Compartilhe o convite acima. Quando o outro jogador entrar, será possível distribuir as cartas.</p></div>
-          ) : !cardState?.started ? (
+        <section className={'cards-table' + (previewCards ? ' demo-mode' : '')}>
+          {!game.player_two_name && !previewCards ? (
+            <div className="cards-start"><h2>Aguardando o segundo jogador</h2><p>Você pode visualizar a mesa antes de convidar alguém.</p><button className="primary" onClick={() => { setPreviewCards(true); setSelectedCards([]) }}>Visualizar mesa de demonstração</button></div>
+          ) : !(previewCards ? DEMO_CARD_STATE : cardState)?.started ? (
             <div className="cards-start">
               <p className="eyebrow">PARTIDA DE CARTAS</p>
               <h2>Começar a canastra</h2>
@@ -401,37 +425,37 @@ function App() {
             </div>
           ) : (
             <>
-              {cardState.round_result?.winner && (
+              {visibleCardState.round_result?.winner && (
                 <div className="round-result">
                   <strong>Rodada encerrada</strong>
-                  <span>Vencedor: {cardState.round_result.winner}</span>
-                  <span>{cardState.round_result.player_one_total} × {cardState.round_result.player_two_total} pontos</span>
+                  <span>Vencedor: {visibleCardState.round_result.winner}</span>
+                  <span>{visibleCardState.round_result.player_one_total} × {visibleCardState.round_result.player_two_total} pontos</span>
                 </div>
               )}
-              <div className="cards-status">
-                <div><span>VEZ DE</span><strong>{cardState.turn_player === cardState.my_player ? 'Você' : (cardState.my_player === 1 ? game.player_two_name : game.player_one_name)}</strong></div>
-                <div><span>MONTE</span><strong>{cardState.stock_count}</strong></div>
-                <div><span>ADVERSÁRIO</span><strong>{cardState.opponent_hand_count} cartas</strong></div>
+              <div className="cards-status">{previewCards && <span className="demo-label">DEMONSTRAÇÃO · JOGADAS DESATIVADAS</span>}
+                <div><span>VEZ DE</span><strong>{visibleCardState.turn_player === visibleCardState.my_player ? 'Você' : (visibleCardState.my_player === 1 ? game.player_two_name : game.player_one_name)}</strong></div>
+                <div><span>MONTE</span><strong>{visibleCardState.stock_count}</strong></div>
+                <div><span>ADVERSÁRIO</span><strong>{visibleCardState.opponent_hand_count} cartas</strong></div>
               </div>
               <div className="table-zones">
-                <button className="pile" disabled={cardBusy || cardState.turn_player !== cardState.my_player || cardState.phase !== 'draw'} onClick={() => cardAction('draw_stock')}><span className="card-back">C</span><small>COMPRAR · {cardState.stock_count}</small></button>
-                <div className="pile">{cardState.discard_pile?.length ? <PlayingCard card={cardState.discard_pile[cardState.discard_pile.length - 1]} /> : <div className="empty-pile">Lixo vazio</div>}<small>LIXO · {cardState.discard_pile?.length || 0}</small></div>
-                <button className="secondary take-discard" disabled={cardBusy || cardState.turn_player !== cardState.my_player || cardState.phase !== 'draw'} onClick={() => cardAction('take_discard')}>Recolher lixo inteiro</button>
+                <button className="pile" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'draw'} onClick={() => !previewCards && cardAction('draw_stock')}><span className="card-back">C</span><small>COMPRAR · {visibleCardState.stock_count}</small></button>
+                <div className="pile">{visibleCardState.discard_pile?.length ? <PlayingCard card={visibleCardState.discard_pile[visibleCardState.discard_pile.length - 1]} /> : <div className="empty-pile">Lixo vazio</div>}<small>LIXO · {visibleCardState.discard_pile?.length || 0}</small></div>
+                <button className="secondary take-discard" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'draw'} onClick={() => !previewCards && cardAction('take_discard')}>Recolher lixo inteiro</button>
               </div>
               <div className="meld-area">
-                <div className="meld-head"><strong>Seus jogos baixados</strong><span>{cardState.my_melds?.length || 0}</span></div>
-                {cardState.my_melds?.map((meld) => <div className="meld-block" key={meld.id}><div className="meld-row">{meld.cards.map((card) => <PlayingCard key={card.id} card={card} small />)}</div><button className="meld-add" disabled={cardBusy || cardState.turn_player !== cardState.my_player || cardState.phase !== 'discard' || selectedCards.length===0} onClick={() => addToMeld(meld.id)}>Acrescentar selecionadas</button></div>)}
-                <div className="meld-head opponent-meld"><strong>Jogos do adversário</strong><span>{cardState.opponent_melds?.length || 0}</span></div>
-                {cardState.opponent_melds?.map((meld) => <div className="meld-row" key={meld.id}>{meld.cards.map((card) => <PlayingCard key={card.id} card={card} small />)}</div>)}
+                <div className="meld-head"><strong>Seus jogos baixados</strong><span>{visibleCardState.my_melds?.length || 0}</span></div>
+                {visibleCardState.my_melds?.map((meld) => <div className="meld-block" key={meld.id}><div className="meld-row">{meld.cards.map((card) => <PlayingCard key={card.id} card={card} small />)}</div><button className="meld-add" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length===0} onClick={() => !previewCards && addToMeld(meld.id)}>Acrescentar selecionadas</button></div>)}
+                <div className="meld-head opponent-meld"><strong>Jogos do adversário</strong><span>{visibleCardState.opponent_melds?.length || 0}</span></div>
+                {visibleCardState.opponent_melds?.map((meld) => <div className="meld-row" key={meld.id}>{meld.cards.map((card) => <PlayingCard key={card.id} card={card} small />)}</div>)}
               </div>
               <div className="hand-area">
-                <div className="meld-head"><strong>Sua mão</strong><span>{cardState.my_hand?.length || 0} cartas</span></div>
-                <div className="hand-grid">{cardState.my_hand?.map((card) => <button key={card.id} className={selectedCards.includes(card.id) ? 'hand-card selected' : 'hand-card'} onClick={() => setSelectedCards((old) => old.includes(card.id) ? old.filter((id) => id !== card.id) : [...old, card.id])}><PlayingCard card={card} /></button>)}</div>
+                <div className="meld-head"><strong>Sua mão</strong><span>{visibleCardState.my_hand?.length || 0} cartas</span></div>
+                <div className="hand-grid">{visibleCardState.my_hand?.map((card) => <button key={card.id} className={selectedCards.includes(card.id) ? 'hand-card selected' : 'hand-card'} onClick={() => !previewCards && setSelectedCards((old) => old.includes(card.id) ? old.filter((id) => id !== card.id) : [...old, card.id])}><PlayingCard card={card} /></button>)}</div>
                 <div className="card-actions">
-                  <button className="secondary" disabled={cardBusy || cardState.turn_player !== cardState.my_player || cardState.phase !== 'discard' || selectedCards.length < 3} onClick={() => cardAction('lay_meld', selectedCards)}>Baixar jogo ({selectedCards.length})</button>
-                  <button className="primary" disabled={cardBusy || cardState.turn_player !== cardState.my_player || cardState.phase !== 'discard' || selectedCards.length !== 1} onClick={() => cardAction('discard', selectedCards)}>Descartar</button>
+                  <button className="secondary" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length < 3} onClick={() => !previewCards && cardAction('lay_meld', selectedCards)}>Baixar jogo ({selectedCards.length})</button>
+                  <button className="primary" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length !== 1} onClick={() => !previewCards && cardAction('discard', selectedCards)}>Descartar</button>
                 </div>
-                <p className="hint">{cardState.turn_player !== cardState.my_player ? 'Aguarde a jogada do adversário.' : cardState.phase === 'draw' ? 'Compre do monte ou recolha o lixo inteiro.' : 'Selecione cartas do mesmo valor para baixar ou uma carta para descartar.'}</p>
+                <p className="hint">{visibleCardState.turn_player !== visibleCardState.my_player ? 'Aguarde a jogada do adversário.' : visibleCardState.phase === 'draw' ? 'Compre do monte ou recolha o lixo inteiro.' : 'Selecione cartas do mesmo valor para baixar ou uma carta para descartar.'}</p>
               </div>
             </>
           )}

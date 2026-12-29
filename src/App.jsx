@@ -138,10 +138,11 @@ function App() {
       .channel(`canastra:${session.gameId}`, { config: { private: false } })
       .on('broadcast', { event: 'game_updated' }, () => {
         refreshGame(session).catch(() => {})
+        refreshCardState(session).catch(() => {})
       })
       .subscribe()
     return () => { supabase.removeChannel(channel) }
-  }, [session, screen, refreshGame])
+  }, [session, screen, refreshGame, refreshCardState])
 
   async function createGame(event) {
     event.preventDefault()

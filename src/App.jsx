@@ -540,6 +540,18 @@ function App() {
                   <button className="secondary empty-stock-end" disabled={cardBusy || visibleCardState.turn_player !== visibleCardState.my_player} onClick={endEmptyStock}>Encerrar rodada</button>
                 )}
               </div>
+              <section className="my-melds-strip opponent-melds-strip" aria-label="Jogos baixados do adversário">
+                <div className="meld-head"><strong>Jogos baixados do adversário</strong><span>{visibleCardState.opponent_melds?.length || 0}</span></div>
+                {visibleCardState.opponent_melds?.length ? (
+                  <div className="my-melds-list">
+                    {visibleCardState.opponent_melds.map((meld) => (
+                      <div className="my-meld-mini" key={meld.id}>
+                        <div className="meld-row">{sortMeldCards(meld.cards).map((card) => <PlayingCard key={card.id} card={card} small />)}</div>
+                      </div>
+                    ))}
+                  </div>
+                ) : <p className="empty-my-melds">O adversário ainda não baixou jogos.</p>}
+              </section>
               <section className="my-melds-strip" aria-label="Seus jogos baixados">
                 <div className="meld-head"><strong>Seus jogos baixados</strong><span>{visibleCardState.my_melds?.length || 0}</span></div>
                 {visibleCardState.my_melds?.length ? (

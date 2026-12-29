@@ -383,16 +383,16 @@ function App() {
         )}
       </section>
 
-      {game.player_two_name && (
-        <div className="mode-switch">
+      <div className="mode-switch">
           <button className={!showCards ? 'active' : ''} onClick={() => setShowCards(false)}>Placar</button>
           <button className={showCards ? 'active' : ''} onClick={() => setShowCards(true)}>Jogo de cartas</button>
-        </div>
-      )}
+      </div>
 
-      {showCards && game.player_two_name ? (
+      {showCards ? (
         <section className="cards-table">
-          {!cardState?.started ? (
+          {!game.player_two_name ? (
+            <div className="cards-start"><h2>Aguardando o segundo jogador</h2><p>Compartilhe o convite acima. Quando o outro jogador entrar, será possível distribuir as cartas.</p></div>
+          ) : !cardState?.started ? (
             <div className="cards-start">
               <p className="eyebrow">PARTIDA DE CARTAS</p>
               <h2>Começar a canastra</h2>

@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root{font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#111;background:#fff;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;font-optical-sizing:auto;font-weight:400}
+*{box-sizing:border-box}
+body{margin:0;min-width:320px;min-height:100vh;background:#fff}
+button,input{font:inherit}
+button{cursor:pointer}
+.shell{width:min(100%,560px);min-height:100vh;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom))}
+.home{display:flex;flex-direction:column}
+.centered{display:flex;align-items:center;justify-content:center;flex-direction:column;color:#777}
+.brand{display:flex;align-items:center;gap:10px;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:2px}
+.brand-mark{width:28px;height:28px;display:grid;place-items:center;background:#111;color:white;border-radius:8px;font-size:16px;letter-spacing:0}
+.intro{margin:58px 0 30px}
+.eyebrow{margin:0 0 8px;color:#777;font-size:10px;font-weight:700;letter-spacing:1.6px}
+h1,h2,p{margin-top:0}
+h1{font:600 38px/1.08 'Space Grotesk',sans-serif;letter-spacing:-1.7px;margin:0 0 14px}
+.muted{color:#777;font-size:14px;line-height:1.5;margin:0;max-width:300px}
+.home-card,.entry-card{border:1px solid #e9e9e9;border-radius:16px;padding:20px}
+.form-stack{display:flex;flex-direction:column;gap:10px}
+label{font-size:12px;font-weight:600}
+input{width:100%;height:48px;border:1px solid #dedede;border-radius:10px;padding:0 13px;background:#fff;color:#111;outline:none}
+input:focus{border-color:#111}
+input::placeholder{color:#aaa}
+button{border:0}
+.primary,.secondary{height:48px;border-radius:10px;font-size:13px;font-weight:700}
+.primary{background:#111;color:#fff}
+.secondary{background:#f1f1f1;color:#111}
+button:disabled{opacity:.45;cursor:not-allowed}
+.or{display:flex;align-items:center;gap:12px;margin:23px 0;color:#999;font-size:9px;font-weight:700;letter-spacing:1px}
+.or:before,.or:after{content:'';height:1px;flex:1;background:#eee}
+.hint{margin:13px 0 0;color:#999;font-size:11px;line-height:1.5}
+.error{margin:14px 0 0;padding:11px 12px;border-radius:9px;background:#fff0f0;color:#a40000;font-size:12px}
+.game-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.text-button{background:transparent;color:#777;font-size:12px;padding:8px}
+.scoreboard{background:#111;color:#fff;border-radius:18px;padding:20px;margin-bottom:16px}
+.score-meta{display:flex;justify-content:space-between;color:#aaa;font-size:9px;font-weight:700;letter-spacing:1px}
+.players{display:grid;grid-template-columns:1fr 24px 1fr;align-items:center;margin:28px 0 22px}
+.player-score{display:flex;flex-direction:column;align-items:center;min-width:0}
+.player-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c8c8c8;font-size:12px}
+.player-score strong{font:600 clamp(32px,9vw,44px)/1.2 'Space Grotesk',sans-serif;letter-spacing:-1.5px;margin:5px 0 2px}
+.score-caption{font-size:8px;color:#777;letter-spacing:1.5px}
+.versus{text-align:center;color:#777;font-size:16px}
+.progress-track{display:flex;height:4px;gap:3px;border-radius:5px;overflow:hidden;background:#333}
+.progress-track span:first-child{background:#fff}
+.progress-track span:last-child{background:#999}
+.winner{text-align:center;margin-top:16px;font-size:13px;font-weight:700}
+.invite-panel{margin-top:22px;padding-top:18px;border-top:1px solid #333;text-align:center}
+.invite-panel p{color:#aaa;font-size:12px;margin:0 0 8px}
+.invite-panel strong{display:block;font:600 22px 'Space Grotesk',sans-serif;letter-spacing:4px;margin-bottom:12px}
+.invite-panel .secondary{width:100%;background:#fff}
+.entry-card{margin-bottom:26px}
+.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+h2{font:600 21px 'Space Grotesk',sans-serif;letter-spacing:-.5px;margin:0}
+.score-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.score-inputs label{display:flex;flex-direction:column;gap:8px}
+.score-inputs label span{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score-inputs input{height:54px;font:600 20px 'Space Grotesk',sans-serif;text-align:center}
+.round-count{width:28px;height:28px;display:grid;place-items:center;border:1px solid #e5e5e5;border-radius:50%;font-size:11px}
+.empty{padding:28px 12px;text-align:center;color:#aaa;font-size:12px;border:1px dashed #e4e4e4;border-radius:12px}
+.round-list{display:flex;flex-direction:column}
+.round-row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid #eee}
+.round-row:last-child{border-bottom:0}
+.round-row.active{background:#f8f8f8}
+.round-number{font:600 12px 'Space Grotesk',sans-serif;color:#999}
+.round-values{display:flex;align-items:center;gap:12px;font:600 14px 'Space Grotesk',sans-serif}
+.round-values span{color:#bbb;font-size:11px}
+.round-values small{display:block;flex-basis:100%;font:400 10px 'DM Sans',sans-serif;color:#999}
+.round-actions{display:flex;gap:8px}
+.round-actions button,.footer button{padding:5px 0;background:none;color:#777;font-size:10px}
+.footer{display:flex;justify-content:space-between;align-items:center;margin-top:24px;color:#aaa;font-size:10px}
+.loader{width:22px;height:22px;border:2px solid #eee;border-top-color:#111;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(min-width:600px){.shell{padding-top:32px}.intro{margin-top:70px}}

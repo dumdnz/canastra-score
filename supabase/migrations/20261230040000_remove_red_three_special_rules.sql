@@ -382,8 +382,7 @@ begin
  perform realtime.send(jsonb_build_object('changed_at',now()),'game_updated','canastra:'||p_game_id::text,false);
  return public.canastra_get_card_state(p_game_id,p_player_token);
 end
-$function$
-
+$function$;
 
 create or replace function public.canastra_score_cards(p_melds jsonb,p_hand jsonb,p_dead_taken boolean,p_went_out boolean)
 returns integer language sql immutable set search_path to ''

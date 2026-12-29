@@ -463,12 +463,12 @@ function App() {
                 <div className="pile">{visibleCardState.discard_pile?.length ? <PlayingCard card={visibleCardState.discard_pile[visibleCardState.discard_pile.length - 1]} /> : <div className="empty-pile">Lixo vazio</div>}<small>LIXO · {visibleCardState.discard_pile?.length || 0}</small></div>
                 <button className="secondary take-discard" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'draw'} onClick={() => !previewCards && cardAction('take_discard')}>Recolher lixo inteiro</button>
               </div>
-              <div className="meld-area">
+              <details className="meld-fold"><summary>Jogos baixados · {visibleCardState.my_melds?.length || 0} seus / {visibleCardState.opponent_melds?.length || 0} do adversário</summary><div className="meld-area">
                 <div className="meld-head"><strong>Seus jogos baixados</strong><span>{visibleCardState.my_melds?.length || 0}</span></div>
                 {visibleCardState.my_melds?.map((meld) => <div className="meld-block" key={meld.id}><div className="meld-row">{meld.cards.map((card) => <PlayingCard key={card.id} card={card} small />)}</div><button className="meld-add" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length===0} onClick={() => !previewCards && addToMeld(meld.id)}>Acrescentar selecionadas</button></div>)}
                 <div className="meld-head opponent-meld"><strong>Jogos do adversário</strong><span>{visibleCardState.opponent_melds?.length || 0}</span></div>
                 {visibleCardState.opponent_melds?.map((meld) => <div className="meld-row" key={meld.id}>{meld.cards.map((card) => <PlayingCard key={card.id} card={card} small />)}</div>)}
-              </div>
+              </div></details>
               <div className="hand-area">
                 <div className="meld-head"><strong>Sua mão</strong><span>{visibleCardState.my_hand?.length || 0} cartas</span></div>
                 <div className="hand-grid">{visibleCardState.my_hand?.map((card) => <button key={card.id} className={selectedCards.includes(card.id) ? 'hand-card selected' : 'hand-card'} onClick={() => !previewCards && setSelectedCards((old) => old.includes(card.id) ? old.filter((id) => id !== card.id) : [...old, card.id])}><PlayingCard card={card} /></button>)}</div>

@@ -85,6 +85,10 @@ function App() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [cardState, setCardState] = useState(null)
+  const [selectedCards, setSelectedCards] = useState([])
+  const [cardBusy, setCardBusy] = useState(false)
+  const [showCards, setShowCards] = useState(false)
 
   const totals = useMemo(() => totalsFor(game?.rounds), [game])
   const winner = game ? getWinner(game) : null

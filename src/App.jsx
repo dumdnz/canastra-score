@@ -329,7 +329,7 @@ function App() {
         )}
       </section>
 
-      <section className="entry-card">
+      {game.player_two_name ? <section className="entry-card">
         <div className="section-heading">
           <div><p className="eyebrow">NOVA RODADA</p><h2>{editingRound ? `Editar rodada ${editingRound.round_number}` : 'Lançar pontuação'}</h2></div>
           {editingRound && <button className="text-button" onClick={() => { setEditingRound(null); setDetailsOne(emptyDetails()); setDetailsTwo(emptyDetails()); setNote('') }}>Cancelar</button>}
@@ -367,7 +367,12 @@ function App() {
           <button className="primary" type="submit" disabled={busy || !game.player_two_name || (!!pendingRound && myRoundSubmitted && !editingRound)}>{busy ? 'Salvando...' : editingRound ? 'Salvar minha correção' : pendingRound && myRoundSubmitted ? 'Aguardando o outro jogador' : 'Confirmar minha pontuação'}</button>
         </form>
         <p className="hint">{pendingRound && myRoundSubmitted ? 'Sua pontuação já foi registrada. Aguardando o outro jogador.' : 'Você registra apenas sua pontuação. O total é calculado automaticamente.'}</p>
-      </section>
+      </section> : <section className="entry-card waiting-card">
+        <p className="eyebrow">AGUARDANDO JOGADOR 2</p>
+        <h2>Convite enviado</h2>
+        <p>Assim que a outra pessoa entrar na partida, os campos para lançar a pontuação aparecerão aqui.</p>
+        <button className="secondary" type="button" onClick={shareInvite}>Compartilhar convite novamente</button>
+      </section>}
 
       <button className="history-toggle" onClick={() => setShowHistory((v) => !v)}>{showHistory ? "Ocultar rodadas" : `Ver rodadas (${game.rounds.length})`}</button>
       {showHistory && <section className="history">

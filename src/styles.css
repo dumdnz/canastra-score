@@ -1083,3 +1083,175 @@ html:has(.game-shell.cards-screen),body:has(.game-shell.cards-screen),#root:has(
  .cards-screen .opponent-melds-strip .playing-card.small,
  .cards-screen .my-melds-strip:not(.opponent-melds-strip) .playing-card.small{height:37px!important;min-height:37px!important}
 }
+
+
+/* Compact fixed viewport: every meld remains visible without inner/page scrolling */
+html:has(.game-shell.cards-screen),body:has(.game-shell.cards-screen),#root:has(.game-shell.cards-screen){
+  width:100%;height:100%;min-height:0;overflow:hidden!important;
+}
+.game-shell.cards-screen{
+  width:100%!important;max-width:none!important;
+  height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+  box-sizing:border-box!important;overflow:hidden!important;
+  padding:calc(4px + env(safe-area-inset-top)) 7px calc(4px + env(safe-area-inset-bottom))!important;
+  gap:4px!important;
+}
+.cards-screen .game-header{flex:0 0 27px!important;min-height:27px!important}
+.cards-screen .cards-table,
+.cards-screen .cards-table:has(.required-meld-notice){
+  flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+  width:100%!important;max-width:none!important;box-sizing:border-box!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:30px 42px minmax(112px,1.2fr) minmax(78px,.8fr) minmax(78px,.8fr) minmax(130px,1.25fr)!important;
+  grid-template-areas:"status" "opponent" "oppmeld" "center" "mymeld" "hand"!important;
+  gap:3px!important;padding:5px 6px!important;
+  overflow:hidden!important;border-radius:17px!important;
+}
+.cards-screen .cards-status{grid-area:status!important;min-height:0!important;padding:1px 3px 3px!important}
+.cards-screen .opponent-hand-row{
+  grid-area:opponent!important;min-height:0!important;padding:0!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  border:0!important;border-bottom:1px solid #ffffff28!important;
+}
+.cards-screen .opponent-seat{display:none!important}
+.cards-screen .opponent-card-fan{
+  width:100%!important;display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:center!important;
+  gap:0!important;padding:0!important;overflow:visible!important;
+}
+.cards-screen .opponent-card-back{
+  position:relative!important;display:block!important;flex:0 0 25px!important;
+  width:25px!important;height:37px!important;margin:0 -2px!important;
+  transform:none!important;top:auto!important;left:auto!important;
+  border:1.5px solid #f4f6f8!important;border-radius:4px!important;
+  background:repeating-linear-gradient(45deg,#e3eaf2 0 1.5px,#315a87 1.5px 3.5px)!important;
+  box-shadow:0 1px 3px #001b0d66!important;
+}
+.cards-screen .opponent-card-back:nth-child(n){transform:none!important}
+.cards-screen .opponent-melds-strip,
+.cards-screen .my-melds-strip:not(.opponent-melds-strip){
+  display:flex!important;flex-direction:column!important;
+  min-width:0!important;min-height:0!important;width:100%!important;
+  overflow:hidden!important;padding:2px 2px!important;
+  border:0!important;border-top:1px solid #ffffff28!important;
+  border-bottom:1px solid #ffffff28!important;border-radius:0!important;
+  background:transparent!important;
+}
+.cards-screen .opponent-melds-strip{grid-area:oppmeld!important}
+.cards-screen .my-melds-strip:not(.opponent-melds-strip){grid-area:mymeld!important}
+.cards-screen .opponent-melds-strip .meld-head,
+.cards-screen .my-melds-strip:not(.opponent-melds-strip) .meld-head{
+  flex:0 0 14px!important;min-height:14px!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:space-between!important;padding:0 3px 2px!important;
+}
+.cards-screen .opponent-melds-strip .meld-head strong,
+.cards-screen .my-melds-strip:not(.opponent-melds-strip) .meld-head strong{
+  font-size:8px!important;line-height:1!important;letter-spacing:.2px!important;
+}
+.cards-screen .opponent-melds-strip .my-melds-list,
+.cards-screen .my-melds-strip:not(.opponent-melds-strip) .my-melds-list{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-rows:min-content!important;align-content:start!important;
+  align-items:start!important;justify-content:stretch!important;
+  flex:1 1 0!important;min-height:0!important;width:100%!important;
+  gap:3px!important;padding:1px 1px 2px!important;
+  overflow:hidden!important;overscroll-behavior:none!important;
+  scrollbar-width:none!important;touch-action:pan-y!important;
+}
+.cards-screen .opponent-melds-strip .my-meld-mini,
+.cards-screen .my-melds-strip:not(.opponent-melds-strip) .my-meld-mini{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  justify-content:flex-start!important;min-width:0!important;width:100%!important;
+  max-width:none!important;flex:none!important;gap:1px!important;
+  padding:2px!important;border:1px solid #ffffff40!important;border-radius:5px!important;
+  background:#ffffff0b!important;overflow:visible!important;
+}
+.cards-screen .opponent-melds-strip .meld-row,
+.cards-screen .my-melds-strip:not(.opponent-melds-strip) .meld-row{
+  display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;
+  align-items:flex-start!important;justify-content:flex-start!important;
+  gap:1px!important;width:100%!important;max-width:none!important;
+  min-height:0!important;padding:0!important;overflow:visible!important;
+  background:transparent!important;border:0!important;
+}
+.cards-screen .opponent-melds-strip .meld-row .playing-card.small,
+.cards-screen .my-melds-strip:not(.opponent-melds-strip) .meld-row .playing-card.small{
+  display:flex!important;flex:0 0 19px!important;
+  width:19px!important;min-width:19px!important;max-width:19px!important;
+  height:28px!important;min-height:28px!important;max-height:28px!important;
+  padding:1px!important;border-radius:3px!important;font-size:7px!important;
+  line-height:1!important;
+}
+.cards-screen .opponent-melds-strip .meld-row .playing-card.small i,
+.cards-screen .my-melds-strip:not(.opponent-melds-strip) .meld-row .playing-card.small i{font-size:7px!important}
+.cards-screen .my-melds-strip .meld-row .meld-card-arrange{
+  display:inline-flex!important;flex:0 0 19px!important;
+  width:19px!important;min-width:19px!important;height:28px!important;
+  min-height:28px!important;padding:0!important;margin:0!important;
+  border:0!important;background:transparent!important;
+}
+.cards-screen .my-melds-strip .meld-row .meld-card-arrange .playing-card.small{
+  width:19px!important;min-width:19px!important;height:28px!important;min-height:28px!important;
+}
+.cards-screen .meld-add{height:18px!important;min-height:18px!important;padding:1px 5px!important;margin:1px 0 0!important;font-size:7px!important;line-height:1!important}
+.cards-screen .table-zones{
+  grid-area:center!important;display:grid!important;
+  grid-template-columns:1fr 1fr!important;grid-template-rows:1fr auto!important;
+  align-items:center!important;justify-items:center!important;
+  width:100%!important;min-width:0!important;min-height:0!important;
+  padding:2px 6px!important;gap:2px 10px!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+}
+.cards-screen .table-zones>.pile{min-height:0!important;align-self:center!important}
+.cards-screen .table-zones>.pile:first-child{grid-column:1!important;grid-row:1!important}
+.cards-screen .table-zones>.pile:nth-child(2){grid-column:2!important;grid-row:1!important}
+.cards-screen .table-zones .card-back,
+.cards-screen .table-zones .pile>.playing-card,
+.cards-screen .table-zones .pile>.empty-pile{
+  width:38px!important;height:55px!important;min-height:55px!important;
+}
+.cards-screen .table-zones .take-discard,
+.cards-screen .table-zones .empty-stock-end{
+  grid-column:1/-1!important;grid-row:2!important;
+  width:min(100%,270px)!important;height:27px!important;min-height:27px!important;
+  font-size:8px!important;justify-self:center!important;
+}
+.cards-screen .required-meld-notice{
+  position:absolute!important;top:34%!important;left:10px!important;right:10px!important;
+  width:auto!important;grid-area:auto!important;z-index:8!important;
+  padding:4px 6px!important;font-size:7px!important;
+}
+.cards-screen .hand-area{
+  grid-area:hand!important;min-width:0!important;min-height:0!important;
+  display:flex!important;flex-direction:column!important;justify-content:flex-end!important;
+  overflow:visible!important;padding:3px 0 0!important;
+  border:0!important;border-top:1px solid #ffffff30!important;
+}
+.cards-screen .hand-heading{flex:0 0 16px!important;min-height:16px!important;padding:0 2px!important}
+.cards-screen .hand-fan{
+  flex:1 1 0!important;height:auto!important;min-height:70px!important;
+  max-height:100px!important;width:100%!important;overflow:visible!important;
+}
+.cards-screen .hand-fan .hand-card{
+  top:4px!important;width:clamp(39px,11.5vw,48px)!important;
+  height:clamp(56px,16.5vw,68px)!important;
+}
+.cards-screen .card-actions{flex:0 0 30px!important;height:30px!important;margin:2px 0 0!important;gap:5px!important}
+.cards-screen .card-actions button{height:30px!important;min-height:30px!important;padding:0 4px!important;font-size:8px!important}
+@media(max-height:700px){
+ .cards-screen .cards-table,.cards-screen .cards-table:has(.required-meld-notice){
+  grid-template-rows:27px 35px minmax(100px,1.15fr) minmax(65px,.7fr) minmax(65px,.7fr) minmax(115px,1.2fr)!important;
+  gap:2px!important;padding:3px 4px!important;
+ }
+ .cards-screen .opponent-card-back{flex-basis:22px!important;width:22px!important;height:33px!important}
+ .cards-screen .opponent-melds-strip .meld-row .playing-card.small,
+ .cards-screen .my-melds-strip:not(.opponent-melds-strip) .meld-row .playing-card.small,
+ .cards-screen .my-melds-strip .meld-row .meld-card-arrange,
+ .cards-screen .my-melds-strip .meld-row .meld-card-arrange .playing-card.small{
+  flex-basis:17px!important;width:17px!important;min-width:17px!important;max-width:17px!important;height:25px!important;min-height:25px!important;
+ }
+ .cards-screen .table-zones .card-back,.cards-screen .table-zones .pile>.playing-card,.cards-screen .table-zones .pile>.empty-pile{width:34px!important;height:49px!important;min-height:49px!important}
+ .cards-screen .hand-fan .hand-card{width:clamp(36px,10.5vw,44px)!important;height:clamp(52px,15vw,62px)!important}
+}

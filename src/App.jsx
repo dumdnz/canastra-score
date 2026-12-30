@@ -142,13 +142,34 @@ function App() {
     const dx = event.clientX - drag.x
     const dy = event.clientY - drag.y
     if (Math.hypot(dx, dy) < 12 || Math.abs(dx) < Math.abs(dy)) return
+
     const meld = (visibleCardState?.my_melds || []).find((item) => item.id === drag.meldId)
     if (!meld) return
     const ids = getOrderedMeldCards(meld).map((card) => card.id)
     const from = ids.indexOf(drag.cardId)
-    const to = from + (dx > 0 ? 1 : -1)
-    if (from < 0 || to < 0 || to >= ids.length) return
-    ;[ids[from], ids[to]] = [ids[to], ids[from]]
+    if (from < 0) return
+
+    const row = Array.from(document.querySelectorAll('[data-meld-row]'))
+      .find((element) => element.dataset.meldRow === drag.meldId)
+    const cardElements = Array.from(row?.querySelectorAll('[data-meld-card-id]') || [])
+    let insertAt = ids.length
+    for (let index = 0; index < cardElements.length; index += 1) {
+      const rect = cardElements[index].getBoundingClientRect()
+      const midpoint = rect.left + rect.width / 2
+      if (event.clientX < midpoint) {
+        insertAt = index
+        break
+      }
+      if (event.clientX <= rect.right) {
+        insertAt = index + 1
+        break
+      }
+    }
+    if (from < insertAt) insertAt -= 1
+    const [moved] = ids.splice(from, 1)
+    ids.splice(Math.max(0, Math.min(insertAt, ids.length)), 0, moved)
+    if (ids.every((id, index) => id === getOrderedMeldCards(meld)[index]?.id)) return
+
     setCardBusy(true)
     setError('')
     try {
@@ -196,6 +217,7 @@ function App() {
 
   const totals = useMemo(() => totalsFor(game?.rounds), [game])
   const winner = game ? getWinner(game) : null
+  const tiedAtTarget = Boolean(game && totals.one === totals.two && totals.one >= game.target_score)
   const myDetails = game?.is_player_one ? detailsOne : detailsTwo
   const setMyDetails = game?.is_player_one ? setDetailsOne : setDetailsTwo
   const myName = game?.is_player_one ? game.player_one_name : game?.player_two_name
@@ -527,6 +549,7 @@ function App() {
           <span style={{ width: `${Math.min(100, totals.two / 3000 * 100)}%` }} />
         </div>
         {winner && <div className="winner">Vencedor: {winner}</div>}
+        {tiedAtTarget && <div className="winner">Empate · próxima rodada decide</div>}
         {!showCards && !game.player_two_name && (
           <div className="invite-panel">
             <p>Convide o segundo jogador para começar.</p>
@@ -565,7 +588,6 @@ function App() {
             <div className="cards-start">
               <p className="eyebrow">PARTIDA DE CARTAS</p>
               <h2>Começar a canastra</h2>
-              <p>Serão distribuídas 11 cartas para cada jogador e dois mortos de 11 cartas. Baixe jogos com pelo menos três cartas em sequência do mesmo naipe.</p>
               <button className="primary" disabled={cardBusy} onClick={startCards}>{cardBusy ? 'Preparando...' : 'Distribuir cartas'}</button>
             </div>
           ) : (
@@ -605,7 +627,7 @@ function App() {
                   <div className="my-melds-list">
                     {visibleCardState.my_melds.map((meld) => (
                       <div className="my-meld-mini" key={meld.id}>
-                        <div className="meld-row">{getOrderedMeldCards(meld).map((card) => <button key={card.id} type="button" className="meld-card-arrange" disabled={previewCards || cardBusy} aria-label={'Mover ' + card.rank + ' de ' + card.suit + ' na sequência'} onPointerDown={(event) => beginMeldCardDrag(event, meld.id, card.id)} onPointerUp={finishMeldCardDrag} onPointerCancel={() => { meldDragRef.current = null }}><PlayingCard card={card} small /></button>)}</div>
+                        <div className="meld-row" data-meld-row={meld.id}>{getOrderedMeldCards(meld).map((card) => <button key={card.id} data-meld-card-id={card.id} type="button" className="meld-card-arrange" disabled={previewCards || cardBusy} aria-label={'Mover ' + card.rank + ' de ' + card.suit + ' na sequência'} onPointerDown={(event) => beginMeldCardDrag(event, meld.id, card.id)} onPointerUp={finishMeldCardDrag} onPointerCancel={() => { meldDragRef.current = null }}><PlayingCard card={card} small /></button>)}</div>
                         <button className="meld-add" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length===0} onClick={() => !previewCards && addToMeld(meld.id)}>Adicionar</button>
                       </div>
                     ))}
@@ -616,7 +638,7 @@ function App() {
                 <div className="meld-head hand-heading"><strong>Sua mão</strong><span>{selectedCards.length ? `${selectedCards.length} selecionadas · ` : ''}${visibleCardState.my_hand?.length || 0} cartas</span></div>
                 <div className="hand-fan" aria-label="Sua mão de cartas">{orderedHand.map((card, index) => { const center = (orderedHand.length - 1) / 2; const step = Math.min(22, Math.max(11, (window.innerWidth - 76) / Math.max(1, orderedHand.length - 1))); const offset = (index - center) * step; const rotation = (index - center) * Math.min(3.2, 34 / Math.max(1, orderedHand.length - 1)); return <button key={card.id} data-hand-card={card.id} type="button" aria-pressed={selectedCards.includes(card.id)} aria-label={`${card.rank} de ${card.suit}${selectedCards.includes(card.id) ? ', selecionada' : ''}`} className={['hand-card', selectedCards.includes(card.id) ? 'selected' : '', visibleCardState.required_meld_card_id === card.id ? 'required-meld-card' : ''].filter(Boolean).join(' ')} style={{ left: `calc(50% + ${offset}px)`, zIndex: selectedCards.includes(card.id) ? 100 : index + 1, transform: `translateX(-50%) rotate(${rotation}deg) translateY(${Math.abs(index - center) * 1.2}px)` }} onPointerDown={(event) => beginHandDrag(event, card.id)} onPointerUp={finishHandDrag} onPointerCancel={() => { dragCardRef.current = null }} onClick={() => { if (suppressHandClickRef.current) return; if (!previewCards) setSelectedCards((old) => old.includes(card.id) ? old.filter((id) => id !== card.id) : [...old, card.id]) }}><PlayingCard card={card} /></button> })}</div>
                 <div className="card-actions">
-                  <button className="secondary" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length < 3} onClick={() => { if (selectedCards.length < 3) { setError('Selecione no mínimo três cartas para baixar.'); return } if (!previewCards) cardAction('lay_meld', selectedCards) }}>Baixar jogo ({selectedCards.length})</button>
+                  <button className="secondary" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length < 3} onClick={() => !previewCards && cardAction('lay_meld', selectedCards)}>Baixar jogo ({selectedCards.length})</button>
                   <button className="primary" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length !== 1} onClick={() => !previewCards && cardAction('discard', selectedCards)}>Descartar</button>
                 </div>
               </div>
@@ -673,7 +695,7 @@ function App() {
               <article className={editingRound?.id === round.id ? 'round-row active' : 'round-row'} key={round.id}>
                 <span className="round-number">{String(round.round_number).padStart(2, '0')}</span>
                 <div className="round-values"><strong>{round.player_one_score > 0 ? '+' : ''}{round.player_one_score}</strong><span>×</span><strong>{round.player_two_score > 0 ? '+' : ''}{round.player_two_score}</strong>{displayRoundNote(round.note) && <small>{displayRoundNote(round.note)}</small>}</div>
-                <div className="round-actions"><button aria-label="Editar rodada" onClick={() => editRound(round)}>Editar</button><button aria-label="Excluir rodada" onClick={() => deleteRound(round)}>Excluir</button></div>
+                {!['Jogo de cartas', 'Monte esgotado'].includes(round.note) && <div className="round-actions"><button aria-label="Editar rodada" onClick={() => editRound(round)}>Editar</button><button aria-label="Excluir rodada" onClick={() => deleteRound(round)}>Excluir</button></div>}
               </article>
             ))}
           </div>

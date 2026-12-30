@@ -7,9 +7,12 @@ begin
  v_details:='{"limpa":1,"suja":1,"quinhentos":1,"mil":1,"batida":true,"morto":-100,"cartas":-30,"penalidades":-10}'::jsonb;
  v_expected:=public.canastra_manual_score_from_details(v_details);
  if v_expected<>1760 then raise exception 'Manual score table mismatch: expected 1760, got %',v_expected; end if;
- if public.canastra_manual_score_from_details('{"limpa":-1}'::jsonb) is not null then
+ begin
+  perform public.canastra_manual_score_from_details('{"limpa":-1}'::jsonb);
   raise exception 'Negative canasta count was accepted';
- end if;
+ exception when others then
+  if sqlerrm='Negative canasta count was accepted' then raise; end if;
+ end;
  v_hash:=encode(extensions.digest(convert_to(v_token,'UTF8'),'sha256'),'hex');
  insert into canastra_private.games(id,invite_code_hash,player_one_name,player_two_name,player_one_token_hash,player_two_token_hash)
  values(v_game,encode(extensions.digest(convert_to(v_game::text,'UTF8'),'sha256'),'hex'),'A','B',v_hash,repeat('a',64));

@@ -21,7 +21,12 @@ begin
   if state1->'my_hand'<>h1 or state2->'my_hand'<>h2 then raise exception 'Each player must see only their own hand'; end if;
   if state1 ? 'opponent_hand' or state2 ? 'opponent_hand' then raise exception 'Opponent hand content must never be returned'; end if;
   if state1->>'opponent_hand_count'<>'1' or state2->>'opponent_hand_count'<>'1' then raise exception 'Opponent hand count should remain visible'; end if;
-  if public.canastra_get_card_state(g,'invalid-token') is not null then raise exception 'Invalid token unexpectedly received card state'; end if;
+  begin
+    perform public.canastra_get_card_state(g,'invalid-token');
+    raise exception 'Invalid token unexpectedly received card state';
+  exception when others then
+    if position('Partida não encontrada ou acesso inválido' in sqlerrm)=0 then raise; end if;
+  end;
 end;
 $test$;
 rollback;

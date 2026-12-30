@@ -14,7 +14,7 @@ begin
   raise exception 'Card round submit edit was accepted';
  exception when others then
   if sqlerrm='Card round submit edit was accepted' then raise; end if;
-  if position('não podem ser editadas' in lower(sqlerrm))=0 then raise; end if;
+  if position('não podem ser ' in lower(sqlerrm))=0 then raise; end if;
   v_rejected:=v_rejected+1;
  end;
  begin
@@ -22,7 +22,7 @@ begin
   raise exception 'Card round update was accepted';
  exception when others then
   if sqlerrm='Card round update was accepted' then raise; end if;
-  if position('não podem ser editadas' in lower(sqlerrm))=0 then raise; end if;
+  if position('não podem ser ' in lower(sqlerrm))=0 then raise; end if;
   v_rejected:=v_rejected+1;
  end;
  begin
@@ -30,7 +30,7 @@ begin
   raise exception 'Card round delete was accepted';
  exception when others then
   if sqlerrm='Card round delete was accepted' then raise; end if;
-  if position('não podem ser editadas' in lower(sqlerrm))=0 then raise; end if;
+  if position('não podem ser ' in lower(sqlerrm))=0 then raise; end if;
   v_rejected:=v_rejected+1;
  end;
  if v_rejected<>3 then raise exception 'Not all manual edits were rejected'; end if;

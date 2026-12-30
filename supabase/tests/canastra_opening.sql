@@ -32,7 +32,7 @@ begin
   );
   insert into canastra_private.card_state(game_id,status,turn_player,phase,stock,hands,dead_piles)
   values(v_game,'playing',1,'discard','[]'::jsonb,jsonb_build_object('1',v_hand,'2','[]'::jsonb),
-    jsonb_build_object('1','[]'::jsonb,'2','[]'::jsonb));
+    jsonb_build_object('1',jsonb_build_array(jsonb_build_object('id','dead-card','rank','4','suit','clubs','wild',false)),'2','[]'::jsonb));
 
   v_first_ids:='["h8","h9","h10","hj","hq","hk","ha"]'::jsonb;
   v_state:=public.canastra_card_action(v_game,v_token,'lay_meld',v_first_ids);

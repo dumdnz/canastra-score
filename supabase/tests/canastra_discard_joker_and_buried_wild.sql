@@ -11,7 +11,7 @@ begin
   {"id":"buried-joker","rank":"JOKER","suit":"joker","wild":true},
   {"id":"top6","rank":"6","suit":"hearts","wild":false}
  ]'::jsonb;
- if not public.canastra_discard_extends_meld(v_discard,v_meld) then
+ if not public.canastra_discard_extends_meld(v_discard,v_melds) then
   raise exception 'A wild card buried in the pile incorrectly froze an otherwise valid extension';
  end if;
  v_discard:='[{"id":"top-joker","rank":"JOKER","suit":"joker","wild":true}]'::jsonb;

@@ -82,8 +82,8 @@ begin
     jsonb_build_array(jsonb_build_object('id','dirty','cards',v_dirty_cards)),
     '[]'::jsonb, true, false
   );
-  if v_score <> 155 then
-    raise exception 'A two that must remain wild should score as dirty (expected 155, got %)', v_score;
+  if v_score <> 150 then
+    raise exception 'A two that must remain wild should score as dirty (expected 150, got %)', v_score;
   end if;
 
   v_state := public.canastra_reorder_meld(

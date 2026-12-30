@@ -85,7 +85,8 @@ function totalsFor(rounds = []) {
 function getWinner(game) {
   const totals = totalsFor(game.rounds)
   if (totals.one >= game.target_score || totals.two >= game.target_score) {
-    if (totals.one === totals.two) return 'Empate'
+    // A tied score at the target is not a winner; the next card round is the tiebreaker.
+    if (totals.one === totals.two) return null
     return totals.one > totals.two ? game.player_one_name : game.player_two_name
   }
   return null

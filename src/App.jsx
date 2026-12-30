@@ -610,7 +610,7 @@ function App() {
               {SCORE_FIELDS.map((field) => <label key={field.key}>{field.label} · {field.points} pts<input type="number" min="0" step="1" value={detailsTwo[field.key]} onChange={(e) => setDetailsTwo((old) => ({ ...old, [field.key]: e.target.value }))} /></label>)}
             </div>
             <label className="check-line"><input type="checkbox" checked={detailsTwo.batida} onChange={(e) => setDetailsTwo((old) => ({ ...old, batida: e.target.checked }))} /> Batida (+100)</label>
-            <label>Morto <select value={detailsTwo.morto} onChange={(e) => setDetailsTwo((old) => ({ ...old, morto: e.target.value }))}><option value="0">Não pontuar (0)</option><option value="100">Pegou o morto (+100)</option><option value="-100">Não pegou o morto (-100)</option></select></label>
+            <label>Morto <select value={detailsTwo.morto} onChange={(e) => setDetailsTwo((old) => ({ ...old, morto: e.target.value }))}><option value="0">Pegou o morto (0)</option><option value="-100">Não pegou o morto (-100)</option></select></label>
             <div className="class-grid">
               <label>Cartas (saldo +/-)<input type="number" step="1" value={detailsTwo.cartas} onChange={(e) => setDetailsTwo((old) => ({ ...old, cartas: e.target.value }))} /></label>
               <label>Penalidades (+/-)<input type="number" step="1" value={detailsTwo.penalidades} onChange={(e) => setDetailsTwo((old) => ({ ...old, penalidades: e.target.value }))} /></label>

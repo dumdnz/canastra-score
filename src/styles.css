@@ -721,3 +721,12 @@ html:has(.game-shell.cards-screen),body:has(.game-shell.cards-screen),#root:has(
  .cards-screen .my-melds-strip:not(.opponent-melds-strip){padding:3px 5px}
 }
 @media(min-width:600px){.cards-screen .cards-table{max-width:620px}}
+
+/* Explicit six-row table sizing */
+.cards-screen .cards-table{grid-template-rows:auto auto minmax(42px,.42fr) auto minmax(58px,.55fr) minmax(100px,1fr)}
+.cards-screen .cards-table:has(.required-meld-notice){grid-template-rows:auto auto minmax(38px,.35fr) auto auto minmax(54px,.5fr) minmax(94px,1fr)}
+.cards-screen .cards-table:has(.required-meld-notice) .opponent-melds-strip{grid-row:3}
+.cards-screen .cards-table:has(.required-meld-notice) .table-zones{grid-row:4}
+.cards-screen .cards-table:has(.required-meld-notice) .required-meld-notice{grid-row:5}
+.cards-screen .cards-table:has(.required-meld-notice) .my-melds-strip:not(.opponent-melds-strip){grid-row:6}
+.cards-screen .cards-table:has(.required-meld-notice) .hand-area{grid-row:7}

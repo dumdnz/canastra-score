@@ -55,6 +55,7 @@ begin
   insert into canastra_private.games(id,invite_code_hash,player_one_name,player_two_name,player_one_token_hash,player_two_token_hash)
   values(v_game,encode(extensions.digest(convert_to(v_game::text,'UTF8'),'sha256'),'hex'),'Teste 1','Teste 2',v_hash,repeat('b',64));
   v_meld:=jsonb_build_array(jsonb_build_object('id','meld-a','rank','SEQUENCE','suit','clubs','cards',jsonb_build_array(
+    jsonb_build_object('id','m0','rank','3','suit','clubs','wild',false),
     jsonb_build_object('id','m1','rank','4','suit','clubs','wild',false),
     jsonb_build_object('id','m2','rank','5','suit','clubs','wild',false)
   )));

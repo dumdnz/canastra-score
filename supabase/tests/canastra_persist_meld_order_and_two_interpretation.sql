@@ -119,6 +119,19 @@ begin
   if v_state->'my_melds'->1->'cards'->0->>'id' <> 'joker' then
     raise exception 'Rejected order changed the persisted sequence';
   end if;
+
+  update canastra_private.card_state
+  set phase = 'discard',
+      hands = jsonb_build_object('1', jsonb_build_array(
+        jsonb_build_object('id','c3','rank','3','suit','clubs','wild',false),
+        jsonb_build_object('id','spare','rank','9','suit','diamonds','wild',false)
+      ), '2', '[]'::jsonb)
+  where game_id = v_game;
+
+  v_state := public.canastra_add_to_meld(v_game, v_token_one, 'wild-order-meld', '["c3"]'::jsonb);
+  if coalesce((v_state->'my_melds'->1->>'ordered')::boolean, false) then
+    raise exception 'Appending a card in a non-sequential position kept a stale manual order';
+  end if;
 end;
 $test$;
 rollback;

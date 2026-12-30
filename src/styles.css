@@ -417,3 +417,30 @@ html:has(.game-shell.cards-screen),body:has(.game-shell.cards-screen),#root:has(
 @media(max-width:380px){
   .cards-screen .card-actions{width:calc(100% - 32px)}
 }
+
+
+/* Ajuste fino de proporção entre mão e jogos baixados */
+.cards-screen .hand-fan{height:clamp(110px,18vh,148px)}
+.cards-screen .hand-fan .hand-card{
+  width:clamp(51px,14.8vw,66px);
+  height:clamp(72px,20.5vw,94px);
+}
+.cards-screen .my-meld-mini .playing-card.small{
+  width:20px;
+  height:29px;
+  font-size:7px;
+  padding:2px;
+}
+.cards-screen .my-meld-mini .playing-card.small i{font-size:7px}
+.cards-screen .my-meld-mini .meld-row{min-height:32px}
+@media(max-height:700px){
+  .cards-screen .hand-fan{height:clamp(98px,16vh,120px)}
+  .cards-screen .hand-fan .hand-card{
+    width:clamp(48px,13.8vw,60px);
+    height:clamp(67px,18vw,82px);
+  }
+}
+@media(max-width:380px){
+  .cards-screen .hand-fan{height:108px}
+  .cards-screen .hand-fan .hand-card{width:51px;height:72px}
+}

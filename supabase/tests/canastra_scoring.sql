@@ -33,8 +33,8 @@ begin
     ]}]'::jsonb,
     '[]'::jsonb, true, true
   );
-  if v_score <> 670 then
-    raise exception 'Clean canasta and going out: expected 670, received %', v_score;
+  if v_score <> 370 then
+    raise exception 'Clean canasta and going out: expected 370, received %', v_score;
   end if;
 end
 $$;
@@ -95,7 +95,7 @@ begin
   insert into canastra_private.card_state(game_id,status,turn_player,phase,hands,dead_taken,melds)
   values(v_game,'playing',1,'discard',jsonb_build_object('1',v_hand,'2','[]'::jsonb),'{"1":true,"2":false}'::jsonb,jsonb_build_object('1',v_meld,'2','[]'::jsonb));
   v_state:=public.canastra_add_to_meld(v_game,v_token,'meld-b','["h2"]'::jsonb);
-  if v_state->>'status'<>'finished' or v_state->'round_result'->>'player_one_total'<>'680' then
+  if v_state->>'status'<>'finished' or v_state->'round_result'->>'player_one_total'<>'375' then
     raise exception 'Final meld extension did not finish and score the round correctly: %',v_state;
   end if;
 end;
@@ -132,3 +132,57 @@ begin
   end if;
 end;
 $test$;
+
+-- Card values and canasta bonuses follow the agreed scoring table.
+do $$
+declare
+  v_score integer;
+begin
+  v_score := public.canastra_score_cards(
+    '[{"id":"m","cards":[
+      {"id":"three","rank":"3","suit":"hearts","wild":false},
+      {"id":"seven","rank":"7","suit":"hearts","wild":false},
+      {"id":"eight","rank":"8","suit":"hearts","wild":false},
+      {"id":"ace","rank":"A","suit":"hearts","wild":false},
+      {"id":"two","rank":"2","suit":"hearts","wild":true},
+      {"id":"joker","rank":"JOKER","suit":"joker","wild":true}
+    ]}]'::jsonb,
+    '[]'::jsonb, true, false
+  );
+  if v_score <> 65 then
+    raise exception 'Expected card values 5+5+10+15+10+20=65, received %', v_score;
+  end if;
+
+  v_score := public.canastra_score_cards(
+    '[{"id":"clean","cards":[
+      {"id":"1","rank":"3","suit":"hearts","wild":false},
+      {"id":"2","rank":"4","suit":"hearts","wild":false},
+      {"id":"3","rank":"5","suit":"hearts","wild":false},
+      {"id":"4","rank":"6","suit":"hearts","wild":false},
+      {"id":"5","rank":"7","suit":"hearts","wild":false},
+      {"id":"6","rank":"8","suit":"hearts","wild":false},
+      {"id":"7","rank":"9","suit":"hearts","wild":false}
+    ]}]'::jsonb,
+    '[]'::jsonb, true, false
+  );
+  if v_score <> 245 then
+    raise exception 'Clean canasta expected 45 card points + 200 bonus = 245, received %', v_score;
+  end if;
+
+  v_score := public.canastra_score_cards(
+    '[{"id":"dirty","cards":[
+      {"id":"1","rank":"3","suit":"hearts","wild":false},
+      {"id":"2","rank":"4","suit":"hearts","wild":false},
+      {"id":"3","rank":"5","suit":"hearts","wild":false},
+      {"id":"4","rank":"6","suit":"hearts","wild":false},
+      {"id":"5","rank":"7","suit":"hearts","wild":false},
+      {"id":"6","rank":"8","suit":"hearts","wild":false},
+      {"id":"7","rank":"JOKER","suit":"joker","wild":true}
+    ]}]'::jsonb,
+    '[]'::jsonb, true, false
+  );
+  if v_score <> 145 then
+    raise exception 'Dirty canasta expected 45 card points + 100 bonus = 145, received %', v_score;
+  end if;
+end
+$$;

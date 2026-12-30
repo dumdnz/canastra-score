@@ -609,6 +609,12 @@ function App() {
               {visibleCardState.must_lay_discard_meld && (
                 <p className="required-meld-notice">Você precisa baixar uma sequência válida usando a carta destacada na sua mão antes de continuar.</p>
               )}
+              <div className="opponent-hand-row" aria-label="Cartas ocultas do adversário">
+                <div className="opponent-seat"><span className="seat-dot"></span><strong>{visibleCardState.my_player === 1 ? game.player_two_name : game.player_one_name}</strong><small>{visibleCardState.opponent_hand_count} cartas</small></div>
+                <div className="opponent-card-fan">
+                  {Array.from({ length: Math.min(visibleCardState.opponent_hand_count || 0, 11) }, (_, index) => <span className="opponent-card-back" key={index}></span>)}
+                </div>
+              </div>
               <section className="my-melds-strip opponent-melds-strip" aria-label="Jogos baixados do adversário">
                 <div className="meld-head"><strong>Jogos baixados do adversário</strong><span>{visibleCardState.opponent_melds?.length || 0}</span></div>
                 {visibleCardState.opponent_melds?.length ? (

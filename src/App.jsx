@@ -147,13 +147,8 @@ function App() {
     return [...ordered, ...hand.filter((card) => !used.has(card.id))]
   }, [visibleCardState, handOrder])
   function getOrderedMeldCards(meld) {
-    const sorted = sortMeldCards(meld.cards || [])
-    const ids = meldCardOrder[meld.id]
-    if (!ids?.length) return sorted
-    const byId = new Map(sorted.map((card) => [card.id, card]))
-    const arranged = ids.map((id) => byId.get(id)).filter(Boolean)
-    const used = new Set(arranged.map((card) => card.id))
-    return [...arranged, ...sorted.filter((card) => !used.has(card.id))]
+    // A ordem persistida pelo Supabase é a única fonte de verdade.
+    return meld.cards || []
   }
   function beginMeldCardDrag(event, meldId, cardId) {
     if (event.button !== undefined && event.button !== 0) return
@@ -163,7 +158,7 @@ function App() {
   async function finishMeldCardDrag(event) {
     const drag = meldDragRef.current
     meldDragRef.current = null
-    if (!drag || previewCards || !session) return
+    if (!drag || previewCards || !session || cardBusy) return
     const dx = event.clientX - drag.x
     const dy = event.clientY - drag.y
     if (Math.hypot(dx, dy) < 12 || Math.abs(dx) < Math.abs(dy)) return
@@ -174,21 +169,22 @@ function App() {
     const to = from + (dx > 0 ? 1 : -1)
     if (from < 0 || to < 0 || to >= ids.length) return
     ;[ids[from], ids[to]] = [ids[to], ids[from]]
-    const cardsById = new Map(meld.cards.map((card) => [card.id, card]))
-    const orderedCards = ids.map((id) => cardsById.get(id)).filter(Boolean)
+    setCardBusy(true)
+    setError('')
     try {
-      const { data, error: validationError } = await requireSupabase().rpc('canastra_is_valid_ordered_sequence', {
-        p_cards: orderedCards,
+      const { data, error: rpcError } = await requireSupabase().rpc('canastra_reorder_meld', {
+        p_game_id: session.gameId,
+        p_player_token: session.token,
+        p_meld_id: drag.meldId,
+        p_card_ids: ids,
       })
-      if (validationError) throw validationError
-      if (data !== true) {
-        setError('A ordem precisa respeitar uma sequência válida do mesmo naipe.')
-        return
-      }
-      setMeldCardOrder((current) => ({ ...current, [drag.meldId]: ids }))
-      setError('')
+      if (rpcError) throw rpcError
+      setCardState(data)
     } catch (err) {
-      setError(err.message || 'Não foi possível validar a nova ordem.')
+      setError(err.message || 'A ordem precisa respeitar uma sequência válida.')
+      await refreshCardState().catch(() => {})
+    } finally {
+      setCardBusy(false)
     }
   }
   function beginHandDrag(event, cardId) {
@@ -660,7 +656,7 @@ function App() {
               {SCORE_FIELDS.map((field) => <label key={field.key}>{field.label} · {field.points} pts<input type="number" min="0" step="1" value={detailsOne[field.key]} onChange={(e) => setDetailsOne((old) => ({ ...old, [field.key]: e.target.value }))} /></label>)}
             </div>
             <label className="check-line"><input type="checkbox" checked={detailsOne.batida} onChange={(e) => setDetailsOne((old) => ({ ...old, batida: e.target.checked }))} /> Batida (+100)</label>
-            <label>Morto <select value={detailsOne.morto} onChange={(e) => setDetailsOne((old) => ({ ...old, morto: e.target.value }))}><option value="0">Não pontuar (0)</option><option value="-100">Não pegou o morto (-100)</option></select></label>
+            <label>Morto <select value={detailsOne.morto} onChange={(e) => setDetailsOne((old) => ({ ...old, morto: e.target.value }))}><option value="0">Pegou o morto (0)</option><option value="-100">Não pegou o morto (-100)</option></select></label>
             <div className="class-grid">
               <label>Cartas (saldo +/-)<input type="number" step="1" value={detailsOne.cartas} onChange={(e) => setDetailsOne((old) => ({ ...old, cartas: e.target.value }))} /></label>
               <label>Penalidades (+/-)<input type="number" step="1" value={detailsOne.penalidades} onChange={(e) => setDetailsOne((old) => ({ ...old, penalidades: e.target.value }))} /></label>

@@ -31,10 +31,10 @@ function displayRoundNote(value) {
 }
 
 function sortMeldCards(cards = []) {
-  const isWild = (card) => card.rank === 'JOKER' || card.rank === '2'
+  const isWild = (card) => card.wild === true
   const aceHigh = cards.some((card) => card.rank === 'A')
     && cards.some((card) => ['J', 'Q', 'K'].includes(card.rank))
-  const rankValue = (rank) => ({ A: aceHigh ? 14 : 1, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, J: 11, Q: 12, K: 13 })[rank] ?? 99
+  const rankValue = (rank) => ({ A: aceHigh ? 14 : 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, J: 11, Q: 12, K: 13 })[rank] ?? 99
   const natural = cards.filter((card) => !isWild(card)).slice().sort((a, b) => rankValue(a.rank) - rankValue(b.rank))
   const wild = cards.filter(isWild)
   if (!wild.length) return natural
@@ -147,8 +147,8 @@ function App() {
     return [...ordered, ...hand.filter((card) => !used.has(card.id))]
   }, [visibleCardState, handOrder])
   function getOrderedMeldCards(meld) {
-    // A ordem persistida pelo Supabase é a única fonte de verdade.
-    return meld.cards || []
+    if (meld.ordered) return meld.cards || []
+    return sortMeldCards(meld.cards || [])
   }
   function beginMeldCardDrag(event, meldId, cardId) {
     if (event.button !== undefined && event.button !== 0) return
@@ -613,7 +613,7 @@ function App() {
                   <div className="my-melds-list">
                     {visibleCardState.opponent_melds.map((meld) => (
                       <div className="my-meld-mini" key={meld.id}>
-                        <div className="meld-row">{sortMeldCards(meld.cards).map((card) => <PlayingCard key={card.id} card={card} small />)}</div>
+                        <div className="meld-row">{(meld.ordered ? meld.cards : sortMeldCards(meld.cards)).map((card) => <PlayingCard key={card.id} card={card} small />)}</div>
                       </div>
                     ))}
                   </div>
@@ -625,7 +625,7 @@ function App() {
                   <div className="my-melds-list">
                     {visibleCardState.my_melds.map((meld) => (
                       <div className="my-meld-mini" key={meld.id}>
-                        <div className="meld-row">{getOrderedMeldCards(meld).map((card) => <button key={card.id} type="button" className="meld-card-arrange" aria-label={'Mover ' + card.rank + ' de ' + card.suit + ' na sequência'} onPointerDown={(event) => beginMeldCardDrag(event, meld.id, card.id)} onPointerUp={finishMeldCardDrag} onPointerCancel={() => { meldDragRef.current = null }}><PlayingCard card={card} small /></button>)}</div>
+                        <div className="meld-row">{getOrderedMeldCards(meld).map((card) => <button key={card.id} type="button" className="meld-card-arrange" disabled={previewCards || cardBusy} aria-label={'Mover ' + card.rank + ' de ' + card.suit + ' na sequência'} onPointerDown={(event) => beginMeldCardDrag(event, meld.id, card.id)} onPointerUp={finishMeldCardDrag} onPointerCancel={() => { meldDragRef.current = null }}><PlayingCard card={card} small /></button>)}</div>
                         <button className="meld-add" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length===0} onClick={() => !previewCards && addToMeld(meld.id)}>Adicionar</button>
                       </div>
                     ))}

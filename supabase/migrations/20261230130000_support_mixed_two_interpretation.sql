@@ -190,9 +190,3 @@ begin
   return null;
 end;
 $function$;
-
--- Re-run the normalizer through the active trigger chain so existing melds
--- receive the same mixed-two interpretation as newly created melds.
-update canastra_private.card_state
-set melds = melds
-where melds is not null;

@@ -79,13 +79,13 @@ begin
       raise exception 'Frozen pile rejected two natural sequence cards for suit %',v_suit;
     end if;
 
-    -- Frozen pile cannot be taken with only one natural and a wildcard.
+    -- A frozen pile can still be taken when the top and hand cards form a valid sequence.
     v_hand:=jsonb_build_array(
       jsonb_build_object('id','9','rank','9','suit',v_suit,'wild',false),
       jsonb_build_object('id','wild','rank','JOKER','suit','joker','wild',true)
     );
-    if public.canastra_can_take_discard(v_hand,v_discard,'[]'::jsonb) then
-      raise exception 'Frozen pile incorrectly accepted natural + wildcard for suit %',v_suit;
+    if not public.canastra_can_take_discard(v_hand,v_discard,'[]'::jsonb) then
+      raise exception 'Frozen pile rejected a valid hand sequence with a natural card and wildcard for suit %',v_suit;
     end if;
   end loop;
 

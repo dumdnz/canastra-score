@@ -87,16 +87,16 @@ begin
   end if;
 
   v_state := public.canastra_reorder_meld(
-    v_game, v_token_one, 'wild-order-meld', '["joker","c4","c5","c6"]'::jsonb
+    v_game, v_token_one, 'wild-order-meld', '["c4","c5","c6","joker"]'::jsonb
   );
   if v_state->'my_melds'->1->>'ordered' <> 'true'
-     or v_state->'my_melds'->1->'cards'->0->>'id' <> 'joker' then
+     or v_state->'my_melds'->1->'cards'->0->>'id' <> 'c4' then
     raise exception 'Manual order was not returned in the persisted state';
   end if;
 
   v_state := public.canastra_get_card_state(v_game, v_token_two);
   if v_state->'opponent_melds'->1->>'ordered' <> 'true'
-     or v_state->'opponent_melds'->1->'cards'->0->>'id' <> 'joker' then
+     or v_state->'opponent_melds'->1->'cards'->0->>'id' <> 'c4' then
     raise exception 'Manual order was not synchronized to the other player';
   end if;
 
@@ -116,7 +116,7 @@ begin
   end if;
 
   v_state := public.canastra_get_card_state(v_game, v_token_one);
-  if v_state->'my_melds'->1->'cards'->0->>'id' <> 'joker' then
+  if v_state->'my_melds'->1->'cards'->0->>'id' <> 'c4' then
     raise exception 'Rejected order changed the persisted sequence';
   end if;
 

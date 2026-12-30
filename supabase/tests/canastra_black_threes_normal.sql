@@ -46,7 +46,7 @@ begin
     if sqlerrm = 'Black threes were incorrectly accepted as a meld' then
       raise;
     end if;
-    if position('três pretos não formam' in lower(sqlerrm)) = 0 then
+    if position('sequência válida' in lower(sqlerrm)) = 0 then
       raise;
     end if;
   end;

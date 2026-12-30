@@ -130,7 +130,9 @@ function App() {
   const [cardState, setCardState] = useState(null)
   const [selectedCards, setSelectedCards] = useState([])
   const [handOrder, setHandOrder] = useState([])
+  const [meldCardOrder, setMeldCardOrder] = useState({})
   const dragCardRef = useRef(null)
+  const meldDragRef = useRef(null)
   const suppressHandClickRef = useRef(false)
   const [cardBusy, setCardBusy] = useState(false)
   const [showCards, setShowCards] = useState(false)
@@ -144,6 +146,36 @@ function App() {
     const used = new Set(ordered.map((card) => card.id))
     return [...ordered, ...hand.filter((card) => !used.has(card.id))]
   }, [visibleCardState, handOrder])
+  function getOrderedMeldCards(meld) {
+    const sorted = sortMeldCards(meld.cards || [])
+    const ids = meldCardOrder[meld.id]
+    if (!ids?.length) return sorted
+    const byId = new Map(sorted.map((card) => [card.id, card]))
+    const arranged = ids.map((id) => byId.get(id)).filter(Boolean)
+    const used = new Set(arranged.map((card) => card.id))
+    return [...arranged, ...sorted.filter((card) => !used.has(card.id))]
+  }
+  function beginMeldCardDrag(event, meldId, cardId) {
+    if (event.button !== undefined && event.button !== 0) return
+    meldDragRef.current = { meldId, cardId, x: event.clientX, y: event.clientY }
+    event.currentTarget.setPointerCapture?.(event.pointerId)
+  }
+  function finishMeldCardDrag(event) {
+    const drag = meldDragRef.current
+    meldDragRef.current = null
+    if (!drag) return
+    const dx = event.clientX - drag.x
+    const dy = event.clientY - drag.y
+    if (Math.hypot(dx, dy) < 12 || Math.abs(dx) < Math.abs(dy)) return
+    const meld = (visibleCardState?.my_melds || []).find((item) => item.id === drag.meldId)
+    if (!meld) return
+    const ids = getOrderedMeldCards(meld).map((card) => card.id)
+    const from = ids.indexOf(drag.cardId)
+    const to = from + (dx > 0 ? 1 : -1)
+    if (from < 0 || to < 0 || to >= ids.length) return
+    ;[ids[from], ids[to]] = [ids[to], ids[from]]
+    setMeldCardOrder((current) => ({ ...current, [drag.meldId]: ids }))
+  }
   function beginHandDrag(event, cardId) {
     if (event.button !== undefined && event.button !== 0) return
     dragCardRef.current = { cardId, x: event.clientX, y: event.clientY }
@@ -578,11 +610,12 @@ function App() {
               </section>
               <section className="my-melds-strip" aria-label="Seus jogos baixados">
                 <div className="meld-head"><strong>Seus jogos baixados</strong><span>{visibleCardState.my_melds?.length || 0}</span></div>
+                {visibleCardState.my_melds?.length > 0 && <p className="meld-arrange-hint">Arraste uma carta para a esquerda ou direita para reorganizar a sequência.</p>}
                 {visibleCardState.my_melds?.length ? (
                   <div className="my-melds-list">
                     {visibleCardState.my_melds.map((meld) => (
                       <div className="my-meld-mini" key={meld.id}>
-                        <div className="meld-row">{sortMeldCards(meld.cards).map((card) => <PlayingCard key={card.id} card={card} small />)}</div>
+                        <div className="meld-row">{getOrderedMeldCards(meld).map((card) => <button key={card.id} type="button" className="meld-card-arrange" aria-label={'Mover ' + card.rank + ' de ' + card.suit + ' na sequência'} onPointerDown={(event) => beginMeldCardDrag(event, meld.id, card.id)} onPointerUp={finishMeldCardDrag} onPointerCancel={() => { meldDragRef.current = null }}><PlayingCard card={card} small /></button>)}</div>
                         <button className="meld-add" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length===0} onClick={() => !previewCards && addToMeld(meld.id)}>Adicionar</button>
                       </div>
                     ))}

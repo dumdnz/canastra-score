@@ -10,7 +10,7 @@ begin
  insert into canastra_private.rounds(game_id,round_number,player_one_score,player_two_score,note,player_one_submitted,player_two_submitted)
  values(v_game,1,100,50,'Jogo de cartas',true,true) returning id into v_round;
  begin
-  perform public.canastra_submit_player_round(v_game,v_token,200,'{}'::jsonb,null,v_round);
+  perform public.canastra_submit_player_round(v_game,v_token,0,'{}'::jsonb,null,v_round);
   raise exception 'Card round submit edit was accepted';
  exception when others then
   if sqlerrm='Card round submit edit was accepted' then raise; end if;

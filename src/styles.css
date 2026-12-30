@@ -409,7 +409,7 @@ html:has(.game-shell.cards-screen),body:has(.game-shell.cards-screen),#root:has(
   transform:none;
   width:100%;
   box-sizing:border-box;
-  margin:4px 0 0;
+  margin:12px 0 0;
   padding:0;
   border:0;
   border-radius:0;

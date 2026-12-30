@@ -399,23 +399,22 @@ html:has(.game-shell.cards-screen),body:has(.game-shell.cards-screen),#root:has(
 .cards-screen .hand-fan .hand-card.required-meld-card .playing-card{border:2px solid #111;box-shadow:0 0 0 3px #1112,0 3px 8px #0002}
 
 
-/* Ações da mão fixas na base da tela durante a partida */
-.cards-screen .hand-area{padding-bottom:58px}
+/* Ações integradas ao fluxo da mão, dentro da área da partida */
+.cards-screen .hand-area{padding-bottom:0}
 .cards-screen .card-actions{
-  position:fixed;
-  z-index:80;
-  left:50%;
-  bottom:calc(6px + env(safe-area-inset-bottom));
-  transform:translateX(-50%);
-  width:min(calc(100% - 44px),516px);
-  padding:6px;
-  border:1px solid #e5e5e5;
-  border-radius:12px;
-  background:rgba(255,255,255,.98);
-  box-shadow:0 2px 14px #00000018;
-}
-@media(max-width:380px){
-  .cards-screen .card-actions{width:calc(100% - 32px)}
+  position:relative;
+  z-index:1;
+  left:auto;
+  bottom:auto;
+  transform:none;
+  width:100%;
+  box-sizing:border-box;
+  margin:4px 0 0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
 }
 
 

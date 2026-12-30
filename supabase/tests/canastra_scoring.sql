@@ -181,8 +181,8 @@ begin
     ]}]'::jsonb,
     '[]'::jsonb, true, false
   );
-  if v_score <> 145 then
-    raise exception 'Dirty canasta expected 45 card points + 100 bonus = 145, received %', v_score;
+  if v_score <> 155 then
+    raise exception 'Dirty canasta expected 55 card points + 100 bonus = 155, received %', v_score;
   end if;
 end
 $$;

@@ -160,10 +160,10 @@ function App() {
     meldDragRef.current = { meldId, cardId, x: event.clientX, y: event.clientY }
     event.currentTarget.setPointerCapture?.(event.pointerId)
   }
-  function finishMeldCardDrag(event) {
+  async function finishMeldCardDrag(event) {
     const drag = meldDragRef.current
     meldDragRef.current = null
-    if (!drag) return
+    if (!drag || previewCards || !session) return
     const dx = event.clientX - drag.x
     const dy = event.clientY - drag.y
     if (Math.hypot(dx, dy) < 12 || Math.abs(dx) < Math.abs(dy)) return
@@ -174,7 +174,22 @@ function App() {
     const to = from + (dx > 0 ? 1 : -1)
     if (from < 0 || to < 0 || to >= ids.length) return
     ;[ids[from], ids[to]] = [ids[to], ids[from]]
-    setMeldCardOrder((current) => ({ ...current, [drag.meldId]: ids }))
+    const cardsById = new Map(meld.cards.map((card) => [card.id, card]))
+    const orderedCards = ids.map((id) => cardsById.get(id)).filter(Boolean)
+    try {
+      const { data, error: validationError } = await requireSupabase().rpc('canastra_is_valid_ordered_sequence', {
+        p_cards: orderedCards,
+      })
+      if (validationError) throw validationError
+      if (data !== true) {
+        setError('A ordem precisa respeitar uma sequência válida do mesmo naipe.')
+        return
+      }
+      setMeldCardOrder((current) => ({ ...current, [drag.meldId]: ids }))
+      setError('')
+    } catch (err) {
+      setError(err.message || 'Não foi possível validar a nova ordem.')
+    }
   }
   function beginHandDrag(event, cardId) {
     if (event.button !== undefined && event.button !== 0) return
@@ -610,7 +625,6 @@ function App() {
               </section>
               <section className="my-melds-strip" aria-label="Seus jogos baixados">
                 <div className="meld-head"><strong>Seus jogos baixados</strong><span>{visibleCardState.my_melds?.length || 0}</span></div>
-                {visibleCardState.my_melds?.length > 0 && <p className="meld-arrange-hint">Arraste uma carta para a esquerda ou direita para reorganizar a sequência.</p>}
                 {visibleCardState.my_melds?.length ? (
                   <div className="my-melds-list">
                     {visibleCardState.my_melds.map((meld) => (
@@ -629,7 +643,6 @@ function App() {
                   <button className="secondary" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length < 3} onClick={() => { if (selectedCards.length < 3) { setError('Selecione no mínimo três cartas para baixar.'); return } if (!previewCards) cardAction('lay_meld', selectedCards) }}>Baixar jogo ({selectedCards.length})</button>
                   <button className="primary" disabled={previewCards || cardBusy || visibleCardState.turn_player !== visibleCardState.my_player || visibleCardState.phase !== 'discard' || selectedCards.length !== 1} onClick={() => !previewCards && cardAction('discard', selectedCards)}>Descartar</button>
                 </div>
-                <p className="hint">{visibleCardState.turn_player !== visibleCardState.my_player ? 'Aguarde a jogada do adversário.' : visibleCardState.phase === 'draw' ? 'Compre do monte ou recolha o lixo inteiro.' : 'Selecione pelo menos três cartas em sequência do mesmo naipe para baixar, ou uma carta para descartar.'}</p>
               </div>
             </>
           )}

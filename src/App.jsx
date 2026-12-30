@@ -30,26 +30,6 @@ function displayRoundNote(value) {
   return data ? data.note : value
 }
 
-function sortMeldCards(cards = []) {
-  const isWild = (card) => card.wild === true
-  const aceHigh = cards.some((card) => card.rank === 'A')
-    && cards.some((card) => ['J', 'Q', 'K'].includes(card.rank))
-  const rankValue = (rank) => ({ A: aceHigh ? 14 : 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, J: 11, Q: 12, K: 13 })[rank] ?? 99
-  const natural = cards.filter((card) => !isWild(card)).slice().sort((a, b) => rankValue(a.rank) - rankValue(b.rank))
-  const wild = cards.filter(isWild)
-  if (!wild.length) return natural
-
-  const result = []
-  for (let i = 0; i < natural.length; i += 1) {
-    result.push(natural[i])
-    if (i < natural.length - 1) {
-      const gap = Math.max(0, rankValue(natural[i + 1].rank) - rankValue(natural[i].rank) - 1)
-      for (let j = 0; j < gap && wild.length; j += 1) result.push(wild.shift())
-    }
-  }
-  return [...result, ...wild]
-}
-
 function randomToken(bytes = 32) {
   const data = new Uint8Array(bytes)
   crypto.getRandomValues(data)
@@ -131,7 +111,6 @@ function App() {
   const [cardState, setCardState] = useState(null)
   const [selectedCards, setSelectedCards] = useState([])
   const [handOrder, setHandOrder] = useState([])
-  const [meldCardOrder, setMeldCardOrder] = useState({})
   const dragCardRef = useRef(null)
   const meldDragRef = useRef(null)
   const suppressHandClickRef = useRef(false)
@@ -148,8 +127,8 @@ function App() {
     return [...ordered, ...hand.filter((card) => !used.has(card.id))]
   }, [visibleCardState, handOrder])
   function getOrderedMeldCards(meld) {
-    if (meld.ordered) return meld.cards || []
-    return sortMeldCards(meld.cards || [])
+    // The backend persists both automatic and manual order.
+    return meld.cards || []
   }
   function beginMeldCardDrag(event, meldId, cardId) {
     if (event.button !== undefined && event.button !== 0) return
@@ -614,7 +593,7 @@ function App() {
                   <div className="my-melds-list">
                     {visibleCardState.opponent_melds.map((meld) => (
                       <div className="my-meld-mini" key={meld.id}>
-                        <div className="meld-row">{(meld.ordered ? meld.cards : sortMeldCards(meld.cards)).map((card) => <PlayingCard key={card.id} card={card} small />)}</div>
+                        <div className="meld-row">{getOrderedMeldCards(meld).map((card) => <PlayingCard key={card.id} card={card} small />)}</div>
                       </div>
                     ))}
                   </div>

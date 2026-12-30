@@ -215,14 +215,32 @@ function App() {
 
   useEffect(() => {
     if (!session || !supabase || screen !== 'game') return
+    let active = true
+    const refreshBoth = () => {
+      if (!active) return
+      refreshGame(session).catch(() => {})
+      refreshCardState(session).catch(() => {})
+    }
     const channel = supabase
       .channel(`canastra:${session.gameId}`, { config: { private: false } })
-      .on('broadcast', { event: 'game_updated' }, () => {
-        refreshGame(session).catch(() => {})
-        refreshCardState(session).catch(() => {})
+      .on('broadcast', { event: 'game_updated' }, refreshBoth)
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED' || status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          refreshBoth()
+        }
       })
-      .subscribe()
-    return () => { supabase.removeChannel(channel) }
+    // Recovery path for missed broadcasts and mobile background/resume.
+    const recoveryInterval = window.setInterval(refreshBoth, 15000)
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') refreshBoth()
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      active = false
+      window.clearInterval(recoveryInterval)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      supabase.removeChannel(channel)
+    }
   }, [session, screen, refreshGame, refreshCardState])
 
   async function createGame(event) {

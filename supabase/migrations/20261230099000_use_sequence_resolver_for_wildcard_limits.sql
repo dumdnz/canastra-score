@@ -15,7 +15,7 @@ $old$;
 
  v_def:=pg_get_functiondef('public.canastra_add_to_meld(uuid,text,text,jsonb)'::regprocedure);
  v_old:=$old$
-  select count(*) filter(where coalesce(c->>'wild','false')='true'),count(*) filter(where coalesce(c->>'wild','false')<>'true')
+  select count(*),count(*) filter(where coalesce(c->>'wild','false')='true'),count(*) filter(where coalesce(c->>'wild','false')<>'true')
     into v_count,v_wild,v_natural from jsonb_array_elements(v_hand) c where c->>'id'=any(v_ids);
   if v_count<>cardinality(v_ids) then raise exception 'Carta não está na sua mão'; end if;
   select count(*) filter(where coalesce(c->>'wild','false')='true'),count(*) filter(where coalesce(c->>'wild','false')<>'true')
